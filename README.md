@@ -1,5 +1,7 @@
 # rolnopol-playwright-framework
 
+**English** | [Polski](#wersja-polska)
+
 > 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
 
 A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It will cover UI end-to-end tests, API tests, hybrid API + UI scenarios and frontend tests on mocked data.
@@ -142,3 +144,154 @@ The framework is built with help from Claude Code (an AI coding assistant). The 
 ## Recommended VS Code extensions
 
 Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests them automatically from [`.vscode/extensions.json`](.vscode/extensions.json).
+
+---
+
+<a id="wersja-polska"></a>
+
+# rolnopol-playwright-framework (wersja polska)
+
+[English](#rolnopol-playwright-framework) | **Polski**
+
+> 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
+
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Obejmie testy UI end-to-end, testy API, scenariusze hybrydowe API + UI oraz testy frontendu na zamockowanych danych.
+
+Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
+
+## Status projektu
+
+| Obszar                                                                         | Status         |
+| ------------------------------------------------------------------------------ | -------------- |
+| Szkielet projektu, TypeScript strict, ESLint, Prettier, Husky + lint-staged    | ✅ Gotowe      |
+| Konfiguracja środowisk (dotenv + zod) oraz projekty i reportery Playwrighta    | ✅ Gotowe      |
+| Aplikacja testowana uruchamiana przez Docker Compose z healthcheckiem          | ✅ Gotowe      |
+| Test smoke (healthcheck API)                                                   | ✅ Gotowe      |
+| Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | 🔜 Następne    |
+| Scenariusz 4: reguły marketplace (API)                                         | 🔜 Zaplanowane |
+| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | 🔜 Zaplanowane |
+| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | 🔜 Zaplanowane |
+| Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | 🔜 Zaplanowane |
+| CI w GitHub Actions z raportem HTML jako artefaktem                            | 🔜 Zaplanowane |
+| Opis błędów znalezionych w aplikacji                                           | 🔜 Zaplanowane |
+
+## Szybki start
+
+### Wymagania
+
+| Narzędzie               | Wersja                               | Sprawdzenie              |
+| ----------------------- | ------------------------------------ | ------------------------ |
+| Node.js                 | 22 lub nowszy (`.nvmrc` przypina 24) | `node -v`                |
+| Docker z Docker Compose | Aktualna stabilna wersja             | `docker compose version` |
+| Git                     | Dowolna aktualna wersja              | `git --version`          |
+
+### Uruchomienie
+
+```bash
+# 1. Sklonuj repozytorium i zainstaluj zależności
+git clone https://github.com/krzysztofkoscinski/rolnopol_testing.git
+cd rolnopol_testing
+npm ci
+
+# 2. Zainstaluj przeglądarkę dla testów UI
+npx playwright install chromium        # w CI na Linuksie: npx playwright install --with-deps chromium
+
+# 3. Utwórz lokalną konfigurację (domyślne wartości działają od razu)
+cp .env.example .env
+
+# 4. Uruchom Rolnopol (polecenie kończy się, gdy healthcheck przejdzie)
+npm run sut:up
+
+# 5. Uruchom testy i otwórz raport
+npm test
+npm run report
+
+# 6. Zatrzymaj Rolnopol po zakończeniu
+npm run sut:down
+```
+
+Aplikacja działa pod adresem `http://localhost:3000`. Jeśli port jest zajęty, ustaw w `.env` zmienne `SUT_PORT` i `BASE_URL` na inny port, np. `3100`.
+
+### Skrypty npm
+
+| Skrypt                                     | Co robi                                                   |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `npm test`                                 | Uruchamia wszystkie testy                                 |
+| `npm run test:api`                         | Tylko testy API (projekt `api`)                           |
+| `npm run test:ui`                          | Tylko testy UI (projekt `chromium`)                       |
+| `npm run test:smoke`                       | Testy z tagiem `@smoke`                                   |
+| `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką                      |
+| `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                               |
+| `npm run report`                           | Otwiera ostatni raport HTML                               |
+| `npm run sut:up` / `sut:down` / `sut:logs` | Start, zatrzymanie lub podgląd logów testowanej aplikacji |
+| `npm run lint` / `lint:fix`                | ESLint                                                    |
+| `npm run format` / `format:check`          | Prettier                                                  |
+| `npm run typecheck`                        | Sprawdzenie typów TypeScript                              |
+
+## Konfiguracja
+
+Konfiguracja jest wczytywana raz, w [`src/config/env.ts`](src/config/env.ts), i sprawdzana przez zod. Brakująca lub błędna wartość od razu przerywa uruchomienie z czytelnym komunikatem.
+
+Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<TEST_ENV>`, `.env`. Do repozytorium trafia tylko `.env.example`.
+
+| Zmienna           | Domyślnie               | Do czego służy                                                                                                                                   |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TEST_ENV`        | `local`                 | Nazwa środowiska (`local`, `docker`, `ci`); wybiera też opcjonalny plik `.env.<TEST_ENV>`                                                        |
+| `BASE_URL`        | `http://localhost:3000` | Adres testowanej aplikacji                                                                                                                       |
+| `SYNTHETIC_TOKEN` | –                       | Wspólny sekret przekazywany do kontenera aplikacji i wysyłany z zapytaniami testów, dzięki czemu testy omijają ogólny limit zapytań (100 / 30 s) |
+| `WORKERS`         | domyślnie Playwright    | Liczba równoległych workerów                                                                                                                     |
+
+## Technologie
+
+| Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                          | Status |
+| ------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------ |
+| Test runner         | Playwright Test                                       | Testy UI, API i frontendu na mockach, fixtures, równoległe workery, ponowienia, trace        | ✅     |
+| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API i dane testowe                                            | ✅     |
+| Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                              | ✅     |
+| Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu, tak samo lokalnie i w CI                       | ✅     |
+| Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań | ✅     |
+| Formatowanie        | Prettier                                              | Jeden styl kodu, stosowany automatycznie                                                     | ✅     |
+| Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem       | ✅     |
+| Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                              | ✅     |
+| Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla CI; trace, screenshot i video przy błędzie              | ✅     |
+| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                   | 🔜     |
+| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                 | 🔜     |
+| CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i testy przy każdym pushu i pull requeście; raport jako artefakt     | 🔜     |
+
+### Dlaczego te narzędzia
+
+- **Playwright Test, a nie Cypress.** Jeden runner obsługuje testy UI i API. Ma wbudowane równoległe workery i pozwala otworzyć kilka kontekstów przeglądarki w jednym teście, czego wymaga scenariusz marketplace z dwoma użytkownikami. Mockowanie sieci zapewnia `page.route()`.
+- **Docker, a nie lokalna kopia aplikacji.** Dzięki przypiętemu tagowi obrazu wszyscy, łącznie z CI, testują tę samą wersję Rolnopol bez dodatkowej konfiguracji.
+- **Własne fixtures, a nie hooki `beforeEach`.** Page Objects, klienty API i użytkownicy testowi są wstrzykiwani do testów, więc każdy test deklaruje tylko to, czego potrzebuje.
+- **zod do konfiguracji i kontraktów.** Jedna biblioteka sprawdza zmienne środowiskowe przy starcie i odpowiedzi API w testach, w obu miejscach z czytelnymi błędami.
+- **Faker, a nie statyczne dane.** Każdy test tworzy własne dane, więc testy są niezależne i mogą działać równolegle na współdzielonej bazie JSON.
+- **ESLint + Prettier + Husky.** Problemy wychodzą przed commitem, a nie na review, a styl kodu nigdy nie jest tematem dyskusji.
+
+## Struktura projektu
+
+```
+.
+├── src/
+│   ├── config/env.ts        # sprawdzana konfiguracja środowiska
+│   ├── api/                 # 🔜 klienty API i schematy zod
+│   ├── pages/               # 🔜 Page Objects
+│   ├── fixtures/            # 🔜 własne fixtures Playwrighta
+│   ├── test-data/           # 🔜 fabryki Faker i statyczne dane testowe
+│   └── mocks/               # 🔜 payloady do mockowania sieci
+├── tests/
+│   ├── api/                 # testy API (projekt Playwrighta: api)
+│   └── ui/                  # 🔜 testy UI, hybrydowe i na mockach (projekt: chromium)
+├── docker-compose.yml       # testowana aplikacja, przypięta wersja + healthcheck
+├── playwright.config.ts     # projekty, reportery, timeouty, wspólne nagłówki
+├── eslint.config.mjs        # konfiguracja ESLint (flat config)
+├── tsconfig.json            # TypeScript strict + aliasy ścieżek (@api/*, @pages/*, …)
+└── CLAUDE.md                # zasady współpracy z asystentem AI
+```
+
+## Użycie AI
+
+Framework powstaje z pomocą Claude Code (asystenta AI do programowania). Zasady tej współpracy, w tym role, sposób pracy z gitem i zasady testowania, są opisane w [`CLAUDE.md`](CLAUDE.md). Commity tworzone z pomocą AI mają trailer `Co-Authored-By: Claude`. Każdą zmianę przegląda i zatwierdza właściciel repozytorium. Pełniejszy opis pojawi się po ukończeniu projektu.
+
+## Zalecane rozszerzenia VS Code
+
+Playwright Test for VS Code, ESLint, Prettier i EditorConfig. VS Code podpowie je automatycznie na podstawie [`.vscode/extensions.json`](.vscode/extensions.json).
