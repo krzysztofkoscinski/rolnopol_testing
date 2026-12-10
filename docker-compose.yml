@@ -1,0 +1,16 @@
+# Rolnopol app under test, pinned to the version this framework was written against.
+# Usage: docker compose up -d --wait   (waits until the healthcheck passes)
+services:
+  rolnopol:
+    image: jaktestowac/rolnopol:1.126.0
+    ports:
+      - '${SUT_PORT:-3000}:3000'
+    environment:
+      # Lets test traffic carrying the same token bypass the general API rate limit
+      SYNTHETIC_TOKEN: ${SYNTHETIC_TOKEN:-}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/api/v1/healthcheck']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
