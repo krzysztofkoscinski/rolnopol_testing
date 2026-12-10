@@ -1,0 +1,19 @@
+{
+  "name": "rolnopol-playwright-framework",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright + TypeScript test automation framework for the Rolnopol farm management app",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.5"
+  }
+}
