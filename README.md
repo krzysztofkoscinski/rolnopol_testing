@@ -16,9 +16,9 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | Environment config (dotenv + zod) and Playwright projects / reporters      | ✅ Done    |
 | App under test via Docker Compose with healthcheck                         | ✅ Done    |
 | Smoke test (API healthcheck)                                               | ✅ Done    |
-| API layer: clients, zod contracts, Faker factories, fixtures               | 🔜 Next    |
-| Scenario 4: marketplace rules (API)                                        | 🔜 Planned |
-| Scenarios 1–2: login and farm setup (UI, Page Object Model)                | 🔜 Planned |
+| API layer: clients, zod contracts, Faker factories, fixtures               | ✅ Done    |
+| Scenario 4: marketplace rules (API)                                        | ✅ Done    |
+| Scenarios 1–2: login and farm setup (UI, Page Object Model)                | 🔜 Next    |
 | Scenario 3: marketplace sale between two users (API + UI)                  | 🔜 Planned |
 | Scenario 5: balance and transaction history (frontend on mocked data)      | 🔜 Planned |
 | GitHub Actions CI with HTML report artifact                                | 🔜 Planned |
@@ -103,8 +103,8 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 | Git hooks      | Husky + lint-staged                                   | Lint and format staged files, then type check, before each commit                         | ✅     |
 | Configuration  | dotenv + zod                                          | Loads `.env` per environment and fails fast on invalid variables                          | ✅     |
 | Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI; trace, screenshot and video on failure          | ✅     |
-| API contracts  | zod                                                   | Validates API response schemas in tests                                                   | 🔜     |
-| Test data      | Faker                                                 | Unique users and farm resources for each test                                             | 🔜     |
+| API contracts  | zod                                                   | Validates API response schemas in tests                                                   | ✅     |
+| Test data      | Faker                                                 | Unique users and farm resources for each test                                             | ✅     |
 | CI/CD          | GitHub Actions                                        | Lint, type check and tests on every push and pull request; report uploaded as an artifact | 🔜     |
 
 ### Why these tools
@@ -122,10 +122,10 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 .
 ├── src/
 │   ├── config/env.ts        # validated environment config
-│   ├── api/                 # 🔜 API clients and zod schemas
+│   ├── api/                 # API clients and zod schemas
 │   ├── pages/               # 🔜 Page Objects
-│   ├── fixtures/            # 🔜 custom Playwright fixtures
-│   ├── test-data/           # 🔜 Faker factories and static test data
+│   ├── fixtures/            # custom Playwright fixtures
+│   ├── test-data/           # Faker factories and static test data
 │   └── mocks/               # 🔜 network mock payloads
 ├── tests/
 │   ├── api/                 # API tests (Playwright project: api)
@@ -167,9 +167,9 @@ Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celo
 | Konfiguracja środowisk (dotenv + zod) oraz projekty i reportery Playwrighta    | ✅ Gotowe      |
 | Aplikacja testowana uruchamiana przez Docker Compose z healthcheckiem          | ✅ Gotowe      |
 | Test smoke (healthcheck API)                                                   | ✅ Gotowe      |
-| Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | 🔜 Następne    |
-| Scenariusz 4: reguły marketplace (API)                                         | 🔜 Zaplanowane |
-| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | 🔜 Zaplanowane |
+| Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | ✅ Gotowe      |
+| Scenariusz 4: reguły marketplace (API)                                         | ✅ Gotowe      |
+| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | 🔜 Następne    |
 | Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | 🔜 Zaplanowane |
 | Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | 🔜 Zaplanowane |
 | CI w GitHub Actions z raportem HTML jako artefaktem                            | 🔜 Zaplanowane |
@@ -254,8 +254,8 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 | Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem       | ✅     |
 | Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                              | ✅     |
 | Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla CI; trace, screenshot i video przy błędzie              | ✅     |
-| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                   | 🔜     |
-| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                 | 🔜     |
+| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                   | ✅     |
+| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                 | ✅     |
 | CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i testy przy każdym pushu i pull requeście; raport jako artefakt     | 🔜     |
 
 ### Dlaczego te narzędzia
@@ -273,10 +273,10 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 .
 ├── src/
 │   ├── config/env.ts        # sprawdzana konfiguracja środowiska
-│   ├── api/                 # 🔜 klienty API i schematy zod
+│   ├── api/                 # klienty API i schematy zod
 │   ├── pages/               # 🔜 Page Objects
-│   ├── fixtures/            # 🔜 własne fixtures Playwrighta
-│   ├── test-data/           # 🔜 fabryki Faker i statyczne dane testowe
+│   ├── fixtures/            # własne fixtures Playwrighta
+│   ├── test-data/           # fabryki Faker i statyczne dane testowe
 │   └── mocks/               # 🔜 payloady do mockowania sieci
 ├── tests/
 │   ├── api/                 # testy API (projekt Playwrighta: api)
