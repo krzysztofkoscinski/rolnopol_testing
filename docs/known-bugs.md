@@ -109,6 +109,20 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 - **Observed:** The form rejects the amount with "Amount cannot exceed 9 999 ROL". The API accepts it with HTTP 201.
 - **Impact:** The limit can be bypassed by calling the API directly.
 
+### OBS-05: Some pages do not fit on a phone screen
+
+- **Steps:** Open the pages below in a window 390 px wide, the width of a typical phone.
+- **Observed:**
+
+| Page                | Problem                                                                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/financial.html`   | The balance and overview cards are wider than the screen (520 px), so the page scrolls sideways.                                                     |
+| `/docs.html`        | The table of contents takes up most of the screen, and the text next to it is squeezed and cut off. The page is also too wide for a tablet (768 px). |
+| `/marketplace.html` | The "Transaction History" tab sticks out by 15 px, and the marker on an offer card covers the currency.                                              |
+
+- **Fits on the screen:** The home, login, registration and profile pages, and the "Main" and "Assign" farm pages.
+- **Impact:** On a phone, users have to scroll sideways to read their finances or the documentation.
+
 ## Adding a bug
 
 1. Reproduce it on the pinned app version with a fresh test account.
