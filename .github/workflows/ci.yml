@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Every night at 01:17 UTC. GitHub runs it on the default branch only.
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite
+        type: choice
+        options: [smoke, regression]
+        default: smoke
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its previous run; runs on main always finish
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run format:check
+      - run: npm run typecheck
+
+  tests:
+    # Manual runs use the chosen suite, pushes to main smoke, pull requests and nightly runs regression
+    name: Playwright tests (${{ inputs.suite || (github.event_name == 'push' && 'smoke' || 'regression') }})
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEST_ENV: ci
+      SUITE: ${{ inputs.suite || (github.event_name == 'push' && 'smoke' || 'regression') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # The app and the tests only have to share the same value, so a random one per run is enough
+      - name: Generate the synthetic traffic token
+        run: echo "SYNTHETIC_TOKEN=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Start Rolnopol
+        run: npm run sut:up
+      - name: Run the ${{ env.SUITE }} suite
+        run: npm run "test:$SUITE"
+      - name: Show Rolnopol logs
+        if: failure()
+        run: docker compose logs --tail=200 rolnopol
+      - name: Upload the test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ env.SUITE }}
+          path: |
+            playwright-report/
+            test-results/junit.xml
+          if-no-files-found: ignore
+          retention-days: 14

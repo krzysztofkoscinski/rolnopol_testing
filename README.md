@@ -2,11 +2,13 @@
 
 **English** | [Polski](#wersja-polska)
 
+[![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
+
 > 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
 
 A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 13 API tests and 17 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
 
-Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run tests the same version (**v1.126.0**).
+Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run, local or CI, tests the same version (**v1.126.0**).
 
 ## Project status
 
@@ -21,7 +23,7 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | Scenarios 1–2: login and farm setup (UI, Page Object Model)                | ✅ Done        |
 | Scenario 3: marketplace sale between two users (API + UI)                  | ✅ Done        |
 | Scenario 5: balance and transaction history (frontend on mocked data)      | ✅ Done        |
-| GitHub Actions CI with HTML report artifact                                | 🔜 Next        |
+| GitHub Actions CI with HTML report artifact                                | ✅ Done        |
 | [Documentation of bugs](docs/known-bugs.md) found in the app               | 🚧 In progress |
 
 ## Documentation
@@ -75,7 +77,8 @@ Start the app with `npm run sut:up`, not by hand. A container started without `S
 | `npm test`                                 | Run all tests                                        |
 | `npm run test:api`                         | API tests only (`api` project)                       |
 | `npm run test:ui`                          | UI tests only (`chromium` project)                   |
-| `npm run test:smoke`                       | Tests tagged `@smoke`                                |
+| `npm run test:smoke`                       | Smoke suite: the key functions, tagged `@smoke`      |
+| `npm run test:regression`                  | Regression suite: all tests, same as `npm test`      |
 | `npm run test:headed`                      | Run with a visible browser (no effect on API tests)  |
 | `npm run test:ui-mode`                     | Open Playwright UI mode                              |
 | `npm run report`                           | Open the last HTML report                            |
@@ -100,22 +103,40 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 | `WORKERS`         | Playwright default      | Number of parallel workers                                                                                                              |
 | `CI`              | `false`                 | Turns on one retry, the GitHub reporter and `forbidOnly`                                                                                |
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs one of two test suites:
+
+| Suite      | Tests                                             | When it runs                                            |
+| ---------- | ------------------------------------------------- | ------------------------------------------------------- |
+| Smoke      | 5 tests, one for each key function (tag `@smoke`) | Every push to `main`, on demand                         |
+| Regression | All tests                                         | Every pull request, every night at 01:17 UTC, on demand |
+
+To start a suite by hand, open **Actions → CI → Run workflow** on GitHub and choose the branch and the suite.
+
+Each run has two jobs:
+
+1. **Lint and type check:** ESLint, Prettier and TypeScript. If this job fails, the tests do not start.
+2. **Playwright tests:** starts Rolnopol with Docker Compose and runs the suite. A failed test is retried once.
+
+The HTML report and the JUnit file are kept for 14 days as the `playwright-report-<suite>` artifact of each run. To see the report with traces, unpack the artifact and run `npx playwright show-report <folder>/playwright-report`.
+
 ## Tech stack
 
-| Category       | Tool                                                  | Purpose in this repo                                                                                    | Status |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ |
-| Test runner    | Playwright Test                                       | UI, API and mocked-frontend tests, fixtures, parallel workers, retries, tracing                         | ✅     |
-| Language       | TypeScript (strict mode)                              | Type-safe Page Objects, API clients, fixtures and test data                                             | ✅     |
-| Runtime        | Node.js and npm                                       | Runs the tests; `package-lock.json` pins dependency versions                                            | ✅     |
-| App under test | Docker + Docker Compose                               | Starts Rolnopol from a pinned image tag                                                                 | ✅     |
-| Linting        | ESLint + typescript-eslint + eslint-plugin-playwright | Static analysis, including Playwright rules such as no missing `await` and no hard waits                | ✅     |
-| Formatting     | Prettier                                              | One code style, applied automatically                                                                   | ✅     |
-| Git hooks      | Husky + lint-staged                                   | Lint and format staged files, then type check, before each commit                                       | ✅     |
-| Configuration  | dotenv + zod                                          | Loads `.env` per environment and fails fast on invalid variables                                        | ✅     |
-| Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI tools; trace on failure, plus screenshot and video in UI tests | ✅     |
-| API contracts  | zod                                                   | Validates API response schemas in tests                                                                 | ✅     |
-| Test data      | Faker                                                 | Unique users and farm resources for each test                                                           | ✅     |
-| CI/CD          | GitHub Actions                                        | Lint, type check and tests on every push and pull request; report uploaded as an artifact               | 🔜     |
+| Category       | Tool                                                  | Purpose in this repo                                                                                                                             | Status |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Test runner    | Playwright Test                                       | UI, API and mocked-frontend tests, fixtures, parallel workers, retries, tracing                                                                  | ✅     |
+| Language       | TypeScript (strict mode)                              | Type-safe Page Objects, API clients, fixtures and test data                                                                                      | ✅     |
+| Runtime        | Node.js and npm                                       | Runs the tests; `package-lock.json` pins dependency versions                                                                                     | ✅     |
+| App under test | Docker + Docker Compose                               | Starts Rolnopol from a pinned image tag                                                                                                          | ✅     |
+| Linting        | ESLint + typescript-eslint + eslint-plugin-playwright | Static analysis, including Playwright rules such as no missing `await` and no hard waits                                                         | ✅     |
+| Formatting     | Prettier                                              | One code style, applied automatically                                                                                                            | ✅     |
+| Git hooks      | Husky + lint-staged                                   | Lint and format staged files, then type check, before each commit                                                                                | ✅     |
+| Configuration  | dotenv + zod                                          | Loads `.env` per environment and fails fast on invalid variables                                                                                 | ✅     |
+| Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI tools; trace on failure, plus screenshot and video in UI tests                                          | ✅     |
+| API contracts  | zod                                                   | Validates API response schemas in tests                                                                                                          | ✅     |
+| Test data      | Faker                                                 | Unique users and farm resources for each test                                                                                                    | ✅     |
+| CI/CD          | GitHub Actions                                        | Lint, type check and regression tests on every pull request and every night, smoke tests on every push to `main`; report uploaded as an artifact | ✅     |
 
 ### Why these tools
 
@@ -130,6 +151,7 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 
 ```
 .
+├── .github/workflows/       # CI workflow
 ├── src/
 │   ├── config/env.ts        # validated environment config
 │   ├── api/                 # API clients and zod schemas
@@ -165,11 +187,13 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 [English](#rolnopol-playwright-framework) | **Polski**
 
+[![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
+
 > 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
 
 Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 13 testów API i 17 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
 
-Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie testuje tę samą wersję (**v1.126.0**).
+Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
 
 ## Status projektu
 
@@ -184,7 +208,7 @@ Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celo
 | Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | ✅ Gotowe    |
 | Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | ✅ Gotowe    |
 | Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | ✅ Gotowe    |
-| CI w GitHub Actions z raportem HTML jako artefaktem                            | 🔜 Następne  |
+| CI w GitHub Actions z raportem HTML jako artefaktem                            | ✅ Gotowe    |
 | [Opis błędów](docs/known-bugs.md) znalezionych w aplikacji                     | 🚧 W trakcie |
 
 ## Dokumentacja
@@ -240,7 +264,8 @@ Uruchamiaj aplikację przez `npm run sut:up`, a nie ręcznie. Kontener uruchomio
 | `npm test`                                 | Uruchamia wszystkie testy                                      |
 | `npm run test:api`                         | Tylko testy API (projekt `api`)                                |
 | `npm run test:ui`                          | Tylko testy UI (projekt `chromium`)                            |
-| `npm run test:smoke`                       | Testy z tagiem `@smoke`                                        |
+| `npm run test:smoke`                       | Zestaw smoke: najważniejsze funkcje, tag `@smoke`              |
+| `npm run test:regression`                  | Zestaw regresji: wszystkie testy, tak samo jak `npm test`      |
 | `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką (bez wpływu na testy API) |
 | `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                                    |
 | `npm run report`                           | Otwiera ostatni raport HTML                                    |
@@ -265,22 +290,40 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 | `WORKERS`         | domyślnie Playwright    | Liczba równoległych workerów                                                                                                                     |
 | `CI`              | `false`                 | Włącza jedno ponowienie, reporter GitHub i `forbidOnly`                                                                                          |
 
+## Ciągła integracja (CI)
+
+[Workflow CI](.github/workflows/ci.yml) uruchamia jeden z dwóch zestawów testów:
+
+| Zestaw   | Testy                                                  | Kiedy działa                                               |
+| -------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| Smoke    | 5 testów, po jednym na kluczową funkcję (tag `@smoke`) | Przy każdym pushu do `main`, na żądanie                    |
+| Regresja | Wszystkie testy                                        | Przy każdym pull requeście, co noc o 01:17 UTC, na żądanie |
+
+Żeby uruchomić zestaw ręcznie, otwórz na GitHubie **Actions → CI → Run workflow** i wybierz branch oraz zestaw.
+
+Każdy przebieg ma dwa kroki:
+
+1. **Lint i sprawdzenie typów:** ESLint, Prettier i TypeScript. Jeśli ten krok się nie powiedzie, testy nie ruszają.
+2. **Testy Playwright:** uruchamia Rolnopol przez Docker Compose i wybrany zestaw. Nieudany test jest ponawiany raz.
+
+Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwright-report-<zestaw>` każdego przebiegu. Żeby zobaczyć raport z trace, rozpakuj artefakt i uruchom `npx playwright show-report <folder>/playwright-report`.
+
 ## Technologie
 
-| Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                           | Status |
-| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------ |
-| Test runner         | Playwright Test                                       | Testy UI, API i frontendu na mockach, fixtures, równoległe workery, ponowienia, trace                         | ✅     |
-| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API, fixtures i dane testowe                                                   | ✅     |
-| Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                                               | ✅     |
-| Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu                                                                  | ✅     |
-| Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań                  | ✅     |
-| Formatowanie        | Prettier                                              | Jeden styl kodu, stosowany automatycznie                                                                      | ✅     |
-| Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem                        | ✅     |
-| Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                                               | ✅     |
-| Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla narzędzi CI; trace przy błędzie, a w testach UI także screenshot i video | ✅     |
-| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                    | ✅     |
-| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                  | ✅     |
-| CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i testy przy każdym pushu i pull requeście; raport jako artefakt                      | 🔜     |
+| Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                                                   | Status |
+| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Test runner         | Playwright Test                                       | Testy UI, API i frontendu na mockach, fixtures, równoległe workery, ponowienia, trace                                                 | ✅     |
+| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API, fixtures i dane testowe                                                                           | ✅     |
+| Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                                                                       | ✅     |
+| Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu                                                                                          | ✅     |
+| Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań                                          | ✅     |
+| Formatowanie        | Prettier                                              | Jeden styl kodu, stosowany automatycznie                                                                                              | ✅     |
+| Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem                                                | ✅     |
+| Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                                                                       | ✅     |
+| Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla narzędzi CI; trace przy błędzie, a w testach UI także screenshot i video                         | ✅     |
+| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                                            | ✅     |
+| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                                          | ✅     |
+| CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i regresja przy każdym pull requeście i co noc, testy smoke przy każdym pushu do `main`; raport jako artefakt | ✅     |
 
 ### Dlaczego te narzędzia
 
@@ -295,6 +338,7 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 
 ```
 .
+├── .github/workflows/       # workflow CI
 ├── src/
 │   ├── config/env.ts        # sprawdzana konfiguracja środowiska
 │   ├── api/                 # klienty API i schematy zod
