@@ -11,7 +11,7 @@ import {
 export interface NewField {
   name: string;
   area: number;
-  district?: string;
+  district?: string | null;
 }
 
 export interface NewStaff {
@@ -35,6 +35,10 @@ export class FarmClient extends BaseApiClient {
 
   listFields() {
     return this.send('GET', 'fields', fieldListResponseSchema);
+  }
+
+  updateField(id: number, field: NewField) {
+    return this.send('PUT', `fields/${id}`, fieldResponseSchema, field);
   }
 
   createStaff(staff: NewStaff) {

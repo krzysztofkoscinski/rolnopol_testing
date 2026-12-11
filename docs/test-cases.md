@@ -1,6 +1,6 @@
 # Test cases
 
-Test cases automated against Rolnopol **v1.126.0**: 33 in total, 15 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). The [README](../README.md#what-is-tested) gives an overview of the scenarios.
+Test cases automated against Rolnopol **v1.126.0**: 34 in total, 15 at API level (Playwright project `api`) and 19 in the browser (project `chromium`). The [README](../README.md#what-is-tested) gives an overview of the scenarios.
 
 Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 
@@ -27,6 +27,7 @@ The cases form two suites:
 | FARM-01 | UI             | new user sets up a farm and sees it in the overview                            | Farm setup          | Pass             |
 | FARM-02 | UI             | overview lists all resources and sums them up                                  | Farm setup          | Pass             |
 | FARM-03 | UI             | overview lists each animal group once                                          | Farm setup          | Known bug        |
+| FARM-04 | UI             | existing user changes the area of a field and sees it in the overview          | Returning farmer    | Pass             |
 | SALE-01 | UI + API       | seller offers a field and another user buys it                                 | Marketplace sale    | Pass             |
 | SALE-02 | UI + API       | buyer without enough money sees why the purchase failed                        | Marketplace sale    | Pass             |
 | FIN-01  | API            | account, statistics and history agree after a top-up                           | Finance contract    | Pass             |
@@ -130,6 +131,24 @@ Each test starts with a new user, logged in with an API session and without any 
 - **Expected:** The group is listed once.
 
 **Known bug:** the group is listed twice. See [BUG-07](known-bugs.md#bug-07-animals-are-listed-twice-in-the-farm-overview).
+
+## Returning farmer (scenario 6)
+
+Source: [`tests/ui/returning-farmer.ui.spec.ts`](../tests/ui/returning-farmer.ui.spec.ts) · Tag: `@farm` · Documentation: "Resource & Farm Management", "Demo Accounts"
+
+### FARM-04: existing user changes the area of a field and sees it in the overview
+
+The only test that uses an existing account (`demo@example.com`), because new users never have a list long enough to be split into pages. The original values are restored after the test, even if it fails.
+
+- **Preconditions:** The account's fields are read through the API. The last one is not on the first page of the list.
+- **Steps:**
+  1. Log in through the form and find the field by its name in the farm overview.
+  2. Change its area by 10 ha.
+  3. Open the overview again and find the field.
+- **Expected:**
+  - Before the change, the list and the total area match the data from the API.
+  - The new area is visible right after saving and after the overview is opened again.
+  - The total area is 10 ha higher, and the number of fields is the same.
 
 ## Marketplace sale (scenario 3)
 

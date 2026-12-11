@@ -39,6 +39,16 @@ export class FarmPage {
     });
   }
 
+  /** Changes the area of a field that is visible in the list. */
+  async editFieldArea(fieldName: string, area: number): Promise<void> {
+    await this.fields.item(fieldName).getByRole('button', { name: 'Edit Field' }).click();
+    const dialog = this.page.locator('#editFieldModal');
+    // The list of districts loads after the dialog opens. Saving earlier would clear the field's district.
+    await dialog.locator('select:enabled').waitFor();
+    await dialog.getByLabel('Area (ha)').fill(String(area));
+    await dialog.getByRole('button', { name: 'Save' }).click();
+  }
+
   async addStaff({ name, surname, age }: NewStaff): Promise<void> {
     await this.staff.add(async (dialog) => {
       await dialog.getByLabel('Name', { exact: true }).fill(name);

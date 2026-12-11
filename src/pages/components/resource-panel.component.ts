@@ -28,6 +28,11 @@ export class ResourcePanel {
     return this.items.filter({ hasText: name });
   }
 
+  /** Filters the list by name. Long lists are split into pages, so an item may not be visible without it. */
+  async search(text: string): Promise<void> {
+    await this.root.getByPlaceholder('Search').fill(text);
+  }
+
   /** Opens the "add" dialog, lets the caller fill it in, and submits it. */
   async add(fillIn: (dialog: Locator) => Promise<void>): Promise<void> {
     await this.root.getByRole('button', { name: this.options.addButton }).click();

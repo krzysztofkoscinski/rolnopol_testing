@@ -9,7 +9,8 @@ const ownedResource = z.object({
 export const fieldSchema = ownedResource.extend({
   name: z.string(),
   area: z.number().positive(),
-  district: z.string().optional(),
+  /** Missing in a new field without a district, null after such a field is edited on the page. */
+  district: z.string().nullish(),
 });
 
 export const staffSchema = ownedResource.extend({
