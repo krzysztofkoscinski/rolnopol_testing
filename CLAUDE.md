@@ -47,7 +47,7 @@ Claude reads this file at the start of every session and follows it.
 
 - Auth: `POST /api/v1/login` returns `data.token`. Send it in the `token` header (or as `Authorization: Bearer`).
 - General API rate limit: 100 requests per 30 s. Traffic that carries `X-Synthetic-Token` matching the server's `SYNTHETIC_TOKEN` skips the limit; the Playwright config sends the token automatically.
-- Some endpoints are slow on the server side: register ~3 s, top-up ~2 s, purchase and transfer ~4–6 s. Timeouts are sized for this. Other calls take a few milliseconds.
+- Some endpoints are slow on the server side: register ~3 s, top-up ~2 s, purchase and transfer ~4–6 s. The server handles top-ups and purchases one by one, so parallel ones wait in a queue. Timeouts are sized for this. Other calls take a few milliseconds.
 - Account top-up: `POST /financial/transactions` with `type: income` plus `cardNumber` and `cvv`.
 
 ## Commands

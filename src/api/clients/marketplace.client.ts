@@ -1,3 +1,4 @@
+import { MONEY_OPERATION_TIMEOUT } from '@config/timeouts';
 import { BaseApiClient } from '../base-api-client';
 import {
   cancelOfferResponseSchema,
@@ -28,7 +29,13 @@ export class MarketplaceClient extends BaseApiClient {
   }
 
   buy(offerId: number) {
-    return this.send('POST', 'marketplace/buy', purchaseResponseSchema, { offerId });
+    return this.send(
+      'POST',
+      'marketplace/buy',
+      purchaseResponseSchema,
+      { offerId },
+      { timeout: MONEY_OPERATION_TIMEOUT },
+    );
   }
 
   cancelOffer(offerId: number) {

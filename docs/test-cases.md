@@ -1,6 +1,6 @@
 # Test cases
 
-Test cases automated against Rolnopol **v1.126.0**: 31 in total, 13 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). The [README](../README.md#what-is-tested) gives an overview of the scenarios.
+Test cases automated against Rolnopol **v1.126.0**: 33 in total, 15 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). The [README](../README.md#what-is-tested) gives an overview of the scenarios.
 
 Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 
@@ -48,6 +48,8 @@ The cases form two suites:
 | MKT-09  | API            | animal placed on a field cannot change owner through the marketplace           | Assigned assets     | Pass             |
 | MKT-10  | API            | field with animals on it cannot change owner through the marketplace           | Assigned assets     | Pass             |
 | MKT-11  | API            | field with a staff member assigned cannot change owner through the marketplace | Assigned assets     | Known bug        |
+| MKT-12  | API            | money for one offer buys only one of two offers                                | Simultaneous buying | Pass             |
+| MKT-13  | API            | one offer is sold to only one of two buyers                                    | Simultaneous buying | Pass             |
 
 **Known bug** means the app breaks the documented rule. The test still asserts the documented behavior and is marked `test.fail()`, so the run stays green until the app is fixed, and then the test reports that the marker should be removed. Bugs are described in [Known bugs](known-bugs.md).
 
@@ -278,6 +280,28 @@ One parameterized test:
 
 - **Steps:** One user creates a field. Another user tries to offer it for 10 ROL.
 - **Expected:** HTTP 404 with a "not owned" error.
+
+### Simultaneous purchases
+
+Rule: the balance and availability rules also hold when two purchases are sent at the same moment. Either of them may win, so the tests check the overall outcome, not which one succeeds.
+
+#### MKT-12: money for one offer buys only one of two offers
+
+- **Preconditions:** Two sellers offer a field for 100 ROL each. The buyer has 100 ROL.
+- **Steps:** The buyer sends both purchases at the same time.
+- **Expected:**
+  - One purchase succeeds and the other is rejected with HTTP 400.
+  - The buyer has 0 ROL and one field.
+  - One seller has 100 ROL and the other 0 ROL.
+
+#### MKT-13: one offer is sold to only one of two buyers
+
+- **Preconditions:** A seller offers a field for 100 ROL. Two buyers have 100 ROL each.
+- **Steps:** Both buyers send a purchase of the same offer at the same time.
+- **Expected:**
+  - One purchase succeeds and the other returns HTTP 404.
+  - Only one buyer pays, and only one buyer owns the field.
+  - The seller has 100 ROL.
 
 ### Assigned assets cannot be sold
 
