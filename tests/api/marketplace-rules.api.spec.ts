@@ -1,30 +1,12 @@
 import { expect, test, type TestUser } from '@fixtures/api.fixture';
 import type { ItemType } from '@api/schemas/marketplace.schema';
+import { balanceOf, fieldIdsOf, offerFieldForSale, statusOfOffer } from '@steps/marketplace.steps';
 import { buildAnimal, buildField, buildStaff } from '@test-data/factories/farm.factory';
 
 /**
  * Scenario 4: marketplace business rules, as documented in /docs.html
  * ("Asset–Finance–Marketplace Flow"). Every test creates its own seller and buyer.
  */
-
-async function balanceOf(user: TestUser): Promise<number> {
-  return (await user.api.financial.getAccount()).data().account.balance;
-}
-
-async function offerFieldForSale(seller: TestUser, price: number) {
-  const field = (await seller.api.farm.createField(buildField())).data();
-  const { offer } = (await seller.api.marketplace.createOffer({ itemType: 'field', itemId: field.id, price })).data();
-  return { field, offer };
-}
-
-async function statusOfOffer(seller: TestUser, offerId: number) {
-  const { offers } = (await seller.api.marketplace.listMyOffers()).data();
-  return offers.find((offer) => offer.id === offerId)?.status;
-}
-
-async function fieldIdsOf(user: TestUser): Promise<number[]> {
-  return (await user.api.farm.listFields()).data().map((field) => field.id);
-}
 
 /**
  * Seller tries to offer an item and buyer tries to buy it. The docs allow the app

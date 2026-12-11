@@ -34,7 +34,7 @@ Claude reads this file at the start of every session and follows it.
 - **Known bugs are not hidden.** When the app deviates from the documentation, the test asserts the documented behavior and is marked `test.fail()` with a short description. The bug is also listed in `docs/known-bugs.md`, and the `test.fail()` description starts with its ID. Assertions are never weakened just to get a green run.
 - **Every test is isolated.** Each test creates its own data through the API (Faker factories, fresh users). Demo accounts (`demo@example.com`, `test@example.com`, `john.doe@example.com`, `emptyuser@rolnopol.demo.pl`) are never modified. Tests must pass with `--workers=4` and when run again.
 - **UI tests:** web-first assertions, no hard waits, no `force`. Locators prefer role, label and test id over CSS.
-- **Architecture:** API clients and zod contracts in `src/api`, Page Objects in `src/pages`, fixtures in `src/fixtures`, factories and test data in `src/test-data`, network mocks in `src/mocks`. Imports use the path aliases from `tsconfig.json` (`@api/*`, `@pages/*`, …).
+- **Architecture:** API clients and zod contracts in `src/api`, Page Objects in `src/pages`, fixtures in `src/fixtures`, API steps shared by tests in `src/steps` (no assertions), factories and test data in `src/test-data`, network mocks in `src/mocks`. Imports use the path aliases from `tsconfig.json` (`@api/*`, `@pages/*`, …).
 - **Configuration** comes only from `src/config/env.ts` (dotenv + zod). No secrets in the repository. Only `.env.example` is committed.
 
 ## Exploration and the app under test
