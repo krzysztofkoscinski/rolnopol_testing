@@ -43,12 +43,12 @@ async function attemptSale(seller: TestUser, buyer: TestUser, itemType: ItemType
 test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
   test.describe('No overdraft', () => {
     const rejectedPurchases = [
-      { balance: 0, price: 100 },
-      { balance: 99.99, price: 100 },
+      { id: 'MKT-01', balance: 0, price: 100 },
+      { id: 'MKT-02', balance: 99.99, price: 100 },
     ];
 
-    for (const { balance, price } of rejectedPurchases) {
-      test(`buyer with ${balance} ROL cannot buy an offer for ${price} ROL`, async ({ createUser }) => {
+    for (const { id, balance, price } of rejectedPurchases) {
+      test(`${id}: buyer with ${balance} ROL cannot buy an offer for ${price} ROL`, async ({ createUser }) => {
         const seller = await createUser();
         const buyer = await createUser({ balance });
         const { field, offer } = await offerFieldForSale(seller, price);
@@ -64,7 +64,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
       });
     }
 
-    test('buyer with exactly the offer price can buy it', async ({ createUser }) => {
+    test('MKT-03: buyer with exactly the offer price can buy it', async ({ createUser }) => {
       const price = 100;
       const seller = await createUser();
       const buyer = await createUser({ balance: price });
@@ -82,7 +82,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
   });
 
   test.describe('Offer availability', () => {
-    test('seller cannot buy their own offer', async ({ createUser }) => {
+    test('MKT-04: seller cannot buy their own offer', async ({ createUser }) => {
       const seller = await createUser({ balance: 500 });
       const { offer } = await offerFieldForSale(seller, 50);
 
@@ -93,7 +93,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
       expect(await statusOfOffer(seller, offer.id)).toBe('active');
     });
 
-    test('a sold offer cannot be bought again', async ({ createUser }) => {
+    test('MKT-05: a sold offer cannot be bought again', async ({ createUser }) => {
       const seller = await createUser();
       const firstBuyer = await createUser({ balance: 500 });
       const secondBuyer = await createUser({ balance: 500 });
@@ -107,7 +107,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
       expect(await balanceOf(secondBuyer)).toBe(500);
     });
 
-    test('a cancelled offer cannot be bought', async ({ createUser }) => {
+    test('MKT-06: a cancelled offer cannot be bought', async ({ createUser }) => {
       const seller = await createUser();
       const buyer = await createUser({ balance: 500 });
       const { field, offer } = await offerFieldForSale(seller, 50);
@@ -120,7 +120,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
       expect(await fieldIdsOf(seller)).toContain(field.id);
     });
 
-    test('the same item cannot be offered twice', async ({ createUser }) => {
+    test('MKT-07: the same item cannot be offered twice', async ({ createUser }) => {
       const seller = await createUser();
       const { field } = await offerFieldForSale(seller, 50);
 
@@ -130,7 +130,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
       expect(duplicate.error()).toMatch(/already offered/i);
     });
 
-    test("a user cannot offer someone else's item", async ({ createUser }) => {
+    test("MKT-08: a user cannot offer someone else's item", async ({ createUser }) => {
       const owner = await createUser();
       const stranger = await createUser();
       const field = (await owner.api.farm.createField(buildField())).data();
@@ -144,6 +144,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
 
   test.describe('Assigned assets cannot be sold', () => {
     interface AssignedAssetCase {
+      id: string;
       name: string;
       itemType: ItemType;
       /** Creates an asset that is assigned or in use and returns its id. */
@@ -153,6 +154,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
 
     const cases: AssignedAssetCase[] = [
       {
+        id: 'MKT-09',
         name: 'animal placed on a field',
         itemType: 'animal',
         createAsset: async (seller) => {
@@ -161,6 +163,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
         },
       },
       {
+        id: 'MKT-10',
         name: 'field with animals on it',
         itemType: 'field',
         createAsset: async (seller) => {
@@ -170,6 +173,7 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
         },
       },
       {
+        id: 'MKT-11',
         name: 'field with a staff member assigned',
         itemType: 'field',
         createAsset: async (seller) => {
@@ -179,14 +183,14 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
           return field.id;
         },
         knownBug:
-          'BUG: a field with assigned staff is offered as "active" and can be bought; ' +
+          'BUG-01: a field with assigned staff is offered as "active" and can be bought; ' +
           'the docs say assigned assets cannot be sold (offer should be "unavailable").',
       },
     ];
 
-    for (const { name, itemType, createAsset, knownBug } of cases) {
+    for (const { id, name, itemType, createAsset, knownBug } of cases) {
       test(
-        `${name} cannot change owner through the marketplace`,
+        `${id}: ${name} cannot change owner through the marketplace`,
         { annotation: knownBug ? [{ type: 'known bug', description: knownBug }] : [] },
         async ({ createUser }) => {
           test.fail(knownBug !== undefined, knownBug);

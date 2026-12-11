@@ -6,10 +6,15 @@ export interface UserData {
   displayedName: string;
 }
 
+/** The API rejects apostrophes in the displayed name, and Faker generates names like O'Connell. */
+function withoutApostrophes(name: string): string {
+  return name.replaceAll("'", '');
+}
+
 /** Builds a unique, valid user. The random suffix keeps emails unique across parallel workers. */
 export function buildUser(overrides: Partial<UserData> = {}): UserData {
-  const firstName = faker.person.firstName();
-  const lastName = faker.person.lastName();
+  const firstName = withoutApostrophes(faker.person.firstName());
+  const lastName = withoutApostrophes(faker.person.lastName());
   const login = `${firstName}.${lastName}`.toLowerCase().replace(/[^a-z.]/g, '');
   const suffix = faker.string.alphanumeric({ length: 8, casing: 'lower' });
 
