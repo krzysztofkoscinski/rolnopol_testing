@@ -12,8 +12,9 @@ Places where Rolnopol **v1.126.0** deviates from its own documentation (`/docs.h
 | BUG-04 | Creating an offer puts the status code in `message`        | Marketplace | Low      | –                                                                                           |
 | BUG-05 | The documented logout address does not exist               | Login       | Low      | –                                                                                           |
 | BUG-06 | An amount typed with a decimal comma can lose its decimals | Finance     | High     | [FIN-07](test-cases.md#fin-07-fin-08-amount-typed-with-a-decimal-separator-is-sent-in-full) |
+| BUG-07 | Animals are listed twice in the farm overview              | Farm        | Medium   | [FARM-03](test-cases.md#farm-03-overview-lists-each-animal-group-once)                      |
 
-Severity: **High** breaks a business rule or saves wrong data, **Medium** loses information the user should see, **Low** is misleading but has no effect on data.
+Severity: **High** breaks a business rule or saves wrong data, **Medium** loses or distorts information the user should see, **Low** is misleading but has no effect on data.
 
 ## BUG-01: A field with assigned staff can be sold
 
@@ -69,6 +70,16 @@ The amount field of the "Add New Transaction" form on `/financial.html` accepts 
 
 - **Works correctly:** An amount within the limit, such as 10,55, is saved in full when the user leaves the field before submitting.
 - **Likely cause:** The page's script reads the amount with `parseFloat`, which stops at a comma. The comma is replaced only when the user leaves the field, and only for amounts within the limit.
+
+## BUG-07: Animals are listed twice in the farm overview
+
+- **Steps:**
+  1. Add a group of animals without placing it on a field.
+  2. Open `/staff-fields-main.html`, or reload it.
+- **Expected:** The group is listed once. `GET /animals` returns it once, and the documented farm setup scenario ends with reviewing the overview "to confirm all resources are listed".
+- **Actual:** The group is listed twice. The totals in the header are correct.
+- **Animals placed on a field:** Usually listed once. They are duplicated only when the first of two parallel `GET /animals/types` requests is answered last (reproduced by delaying it).
+- **Likely cause:** On load, the page draws the list twice at almost the same time. Each run clears the list, waits for the animal types and then adds its items, so both sets stay.
 
 ## Other observations
 

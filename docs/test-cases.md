@@ -1,6 +1,6 @@
 # Test cases
 
-Test cases automated so far against Rolnopol **v1.126.0**: 30 in total, 13 at API level (Playwright project `api`) and 17 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
+Test cases automated so far against Rolnopol **v1.126.0**: 31 in total, 13 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
 
 Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 
@@ -26,6 +26,7 @@ The cases form two suites:
 | AUTH-06 | UI             | logout ends the session                                                        | Login and session   | Pass             |
 | FARM-01 | UI             | new user sets up a farm and sees it in the overview                            | Farm setup          | Pass             |
 | FARM-02 | UI             | overview lists all resources and sums them up                                  | Farm setup          | Pass             |
+| FARM-03 | UI             | overview lists each animal group once                                          | Farm setup          | Known bug        |
 | SALE-01 | UI + API       | seller offers a field and another user buys it                                 | Marketplace sale    | Pass             |
 | SALE-02 | UI + API       | buyer without enough money sees why the purchase failed                        | Marketplace sale    | Pass             |
 | FIN-01  | API            | account, statistics and history agree after a top-up                           | Finance contract    | Pass             |
@@ -119,6 +120,14 @@ Each test starts with a new user, logged in with an API session and without any 
 - **Preconditions:** Created through the API: two fields (10.5 ha and 4 ha), one staff member, 5 cows and 7 goats.
 - **Steps:** Open the farm overview.
 - **Expected:** All resources are listed. The totals show 2 fields, 1 staff member, 12 animals and 14.5 ha.
+
+### FARM-03: overview lists each animal group once
+
+- **Preconditions:** One group of animals, not placed on any field, created through the API.
+- **Steps:** Open the farm overview.
+- **Expected:** The group is listed once.
+
+**Known bug:** the group is listed twice. See [BUG-07](known-bugs.md#bug-07-animals-are-listed-twice-in-the-farm-overview).
 
 ## Marketplace sale (scenario 3)
 

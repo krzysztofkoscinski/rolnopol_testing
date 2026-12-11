@@ -6,7 +6,7 @@
 
 > 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
 
-A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 13 API tests and 17 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
+A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 13 API tests and 18 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run, local or CI, tests the same version (**v1.126.0**).
 
@@ -191,7 +191,7 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 > 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
 
-Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 13 testów API i 17 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 13 testów API i 18 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
 
