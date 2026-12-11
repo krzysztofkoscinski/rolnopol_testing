@@ -1,6 +1,6 @@
 # Test cases
 
-Test cases automated so far against Rolnopol **v1.126.0**: 31 in total, 13 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
+Test cases automated against Rolnopol **v1.126.0**: 31 in total, 13 at API level (Playwright project `api`) and 18 in the browser (project `chromium`). The [README](../README.md#what-is-tested) gives an overview of the scenarios.
 
 Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 

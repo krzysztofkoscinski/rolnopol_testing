@@ -4,29 +4,23 @@
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-> 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
-
 A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 13 API tests and 18 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run, local or CI, tests the same version (**v1.126.0**).
 
-## Project status
+## What is tested
 
-| Area                                                                       | Status         |
-| -------------------------------------------------------------------------- | -------------- |
-| Project scaffold, strict TypeScript, ESLint, Prettier, Husky + lint-staged | ✅ Done        |
-| Environment config (dotenv + zod) and Playwright projects / reporters      | ✅ Done        |
-| App under test via Docker Compose with healthcheck                         | ✅ Done        |
-| Smoke test (API healthcheck)                                               | ✅ Done        |
-| API layer: clients, zod contracts, Faker factories, fixtures               | ✅ Done        |
-| Scenario 4: marketplace rules (API)                                        | ✅ Done        |
-| Scenarios 1–2: login and farm setup (UI, Page Object Model)                | ✅ Done        |
-| Scenario 3: marketplace sale between two users (API + UI)                  | ✅ Done        |
-| Scenario 5: balance and transaction history (frontend on mocked data)      | ✅ Done        |
-| GitHub Actions CI with HTML report artifact                                | ✅ Done        |
-| [Documentation of bugs](docs/known-bugs.md) found in the app               | 🚧 In progress |
+| Scenario                           | How it is tested                                                                               | Test cases      |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| 1. Login and session               | UI, with negative cases                                                                        | AUTH-01–AUTH-06 |
+| 2. Farm setup                      | UI, with the user and test data prepared through the API                                       | FARM-01–FARM-03 |
+| 3. Marketplace sale                | Hybrid: users and money through the API, the trade between two users in the browser            | SALE-01–SALE-02 |
+| 4. Marketplace rules               | API, data-driven: no overdraft, offer availability, assigned assets                            | MKT-01–MKT-11   |
+| 5. Balance and transaction history | Frontend on mocked data, plus an API test that checks the mocks' contract against the real app | FIN-01–FIN-08   |
 
-## Documentation
+HC-01 also checks that the app is up and runs the pinned version.
+
+More details:
 
 - [Test cases](docs/test-cases.md): every automated test case, with its steps and expected results.
 - [Known bugs](docs/known-bugs.md): where the app deviates from its documentation, and which tests cover it.
@@ -69,6 +63,10 @@ npm run sut:down
 The app is served on `http://localhost:3000`. If that port is taken, set `SUT_PORT` and `BASE_URL` in `.env` to another port, for example `3100`.
 
 Start the app with `npm run sut:up`, not by hand. A container started without `SYNTHETIC_TOKEN` limits traffic to 100 requests per 30 seconds, and UI tests then fail with "Too many requests".
+
+### Reading the results
+
+A full run ends with all tests passed, even though the app has known bugs. Tests that hit a known bug (FARM-03, FIN-07 and MKT-11) assert the documented behavior and are marked with `test.fail()`, so Playwright expects them to fail. Once the bug is fixed in the app, such a test is reported as failed with "Expected to fail, but passed". That is the signal to remove the `test.fail()` mark.
 
 ### npm scripts
 
@@ -123,20 +121,20 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 
 ## Tech stack
 
-| Category       | Tool                                                  | Purpose in this repo                                                                                                                             | Status |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Test runner    | Playwright Test                                       | UI, API and mocked-frontend tests, fixtures, parallel workers, retries, tracing                                                                  | ✅     |
-| Language       | TypeScript (strict mode)                              | Type-safe Page Objects, API clients, fixtures and test data                                                                                      | ✅     |
-| Runtime        | Node.js and npm                                       | Runs the tests; `package-lock.json` pins dependency versions                                                                                     | ✅     |
-| App under test | Docker + Docker Compose                               | Starts Rolnopol from a pinned image tag                                                                                                          | ✅     |
-| Linting        | ESLint + typescript-eslint + eslint-plugin-playwright | Static analysis, including Playwright rules such as no missing `await` and no hard waits                                                         | ✅     |
-| Formatting     | Prettier                                              | One code style, applied automatically                                                                                                            | ✅     |
-| Git hooks      | Husky + lint-staged                                   | Lint and format staged files, then type check, before each commit                                                                                | ✅     |
-| Configuration  | dotenv + zod                                          | Loads `.env` per environment and fails fast on invalid variables                                                                                 | ✅     |
-| Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI tools; trace on failure, plus screenshot and video in UI tests                                          | ✅     |
-| API contracts  | zod                                                   | Validates API response schemas in tests                                                                                                          | ✅     |
-| Test data      | Faker                                                 | Unique users and farm resources for each test                                                                                                    | ✅     |
-| CI/CD          | GitHub Actions                                        | Lint, type check and regression tests on every pull request and every night, smoke tests on every push to `main`; report uploaded as an artifact | ✅     |
+| Category       | Tool                                                  | Purpose in this repo                                                                                                                             |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Test runner    | Playwright Test                                       | UI, API and mocked-frontend tests, fixtures, parallel workers, retries, tracing                                                                  |
+| Language       | TypeScript (strict mode)                              | Type-safe Page Objects, API clients, fixtures and test data                                                                                      |
+| Runtime        | Node.js and npm                                       | Runs the tests; `package-lock.json` pins dependency versions                                                                                     |
+| App under test | Docker + Docker Compose                               | Starts Rolnopol from a pinned image tag                                                                                                          |
+| Linting        | ESLint + typescript-eslint + eslint-plugin-playwright | Static analysis, including Playwright rules such as no missing `await` and no hard waits                                                         |
+| Formatting     | Prettier                                              | One code style, applied automatically                                                                                                            |
+| Git hooks      | Husky + lint-staged                                   | Lint and format staged files, then type check, before each commit                                                                                |
+| Configuration  | dotenv + zod                                          | Loads `.env` per environment and fails fast on invalid variables                                                                                 |
+| Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI tools; trace on failure, plus screenshot and video in UI tests                                          |
+| API contracts  | zod                                                   | Validates API response schemas in tests                                                                                                          |
+| Test data      | Faker                                                 | Unique users and farm resources for each test                                                                                                    |
+| CI/CD          | GitHub Actions                                        | Lint, type check and regression tests on every pull request and every night, smoke tests on every push to `main`; report uploaded as an artifact |
 
 ### Why these tools
 
@@ -171,9 +169,41 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 └── CLAUDE.md                # working agreement with the AI assistant
 ```
 
+## Assumptions
+
+- **The app's documentation is the oracle.** Expected results come from `/docs.html` and the API specification. When the app behaves differently, the test keeps the documented expectation and the difference goes to [known bugs](docs/known-bugs.md).
+- **Each test creates its own users and data** through the API. The app's demo accounts are never changed, so tests can run in parallel and repeatedly on the same instance.
+- **The app is a disposable local container.** Tests do not clean up after themselves. Its data is kept inside the container, so `npm run sut:down` removes it.
+- **Test traffic skips the general rate limit** by sending a shared token, a mechanism that the app provides for monitoring. Without it, parallel runs would exceed 100 requests per 30 seconds.
+- **UI tests use only the app itself.** Requests to other hosts, such as the icon font's CDN, are blocked, so a slow third party cannot break a run.
+
+## Limitations
+
+- **Browsers:** only desktop Chromium. Firefox, WebKit and mobile sizes would be additional Playwright projects in the configuration.
+- **Modules left out:** those behind feature flags (such as alerts, contact form and map), and admin roles, because the documentation gives no admin account.
+- **Types of testing left out:** performance, accessibility, visual and security tests. Performance tests would fit in this repository as a separate k6 suite that does not block pull requests. The app's documentation sets no performance targets to check against.
+- **Rate limiting is not tested,** because test traffic skips it.
+- **Bugs without a test:** BUG-02 to BUG-05 are documented, but no automated test covers them.
+- **One retry in CI:** a test that passes only on the second attempt does not fail the run. The report marks it as "flaky", and it should be investigated.
+
 ## Use of AI
 
-The framework is built with help from Claude Code (an AI coding assistant). The rules of that collaboration, including roles, git workflow and testing principles, are in [`CLAUDE.md`](CLAUDE.md). Commits made with AI assistance carry a `Co-Authored-By: Claude` trailer. Every change is reviewed and approved by the repository owner. A fuller description will be added when the project is finished.
+This framework was built together with Claude Code, an AI coding assistant. Most of the code and documentation was written by the assistant, under the direction of the repository owner.
+
+| Owner                                                               | AI assistant                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Chose the scope, the five scenarios, the tools and the architecture | Explored the app and its documentation, and proposed solutions   |
+| Set the rules of the collaboration in [`CLAUDE.md`](CLAUDE.md)      | Wrote the code, tests and documentation according to those rules |
+| Questioned results, corrected mistakes and approved commits         | Ran the checks and reported the results, including failures      |
+| Merged every pull request                                           | Did not push, merge or publish anything without being asked      |
+
+How the results were checked:
+
+- **Tests were run against the real app,** repeatedly and in parallel, not only reviewed as code.
+- **Bugs were reproduced on the running app** before they were added to the list.
+- **The assistant made mistakes, and they were corrected.** For example, it first failed to reproduce the decimal separator bug (BUG-06), because it tried only a dot. The owner pointed out the comma, and that confirmed the bug.
+
+Commits made with the assistant carry a `Co-Authored-By: Claude` trailer.
 
 ## Recommended VS Code extensions
 
@@ -189,31 +219,23 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-> 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
-
 Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 13 testów API i 18 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
 
-## Status projektu
+## Co jest testowane
 
-| Obszar                                                                         | Status       |
-| ------------------------------------------------------------------------------ | ------------ |
-| Szkielet projektu, TypeScript strict, ESLint, Prettier, Husky + lint-staged    | ✅ Gotowe    |
-| Konfiguracja środowisk (dotenv + zod) oraz projekty i reportery Playwrighta    | ✅ Gotowe    |
-| Aplikacja testowana uruchamiana przez Docker Compose z healthcheckiem          | ✅ Gotowe    |
-| Test smoke (healthcheck API)                                                   | ✅ Gotowe    |
-| Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | ✅ Gotowe    |
-| Scenariusz 4: reguły marketplace (API)                                         | ✅ Gotowe    |
-| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | ✅ Gotowe    |
-| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | ✅ Gotowe    |
-| Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | ✅ Gotowe    |
-| CI w GitHub Actions z raportem HTML jako artefaktem                            | ✅ Gotowe    |
-| [Opis błędów](docs/known-bugs.md) znalezionych w aplikacji                     | 🚧 W trakcie |
+| Scenariusz                     | Sposób testowania                                                                               | Przypadki       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | --------------- |
+| 1. Logowanie i sesja           | UI, także przypadki negatywne                                                                   | AUTH-01–AUTH-06 |
+| 2. Konfiguracja gospodarstwa   | UI, użytkownik i dane przygotowane przez API                                                    | FARM-01–FARM-03 |
+| 3. Sprzedaż na marketplace     | Test hybrydowy: użytkownicy i pieniądze przez API, transakcja dwóch użytkowników w przeglądarce | SALE-01–SALE-02 |
+| 4. Reguły marketplace          | API, testy parametryzowane: brak debetu, dostępność ofert, przypisane zasoby                    | MKT-01–MKT-11   |
+| 5. Saldo i historia transakcji | Frontend na mockach oraz test API, który sprawdza kontrakt mocków na prawdziwej aplikacji       | FIN-01–FIN-08   |
 
-## Dokumentacja
+Dodatkowo HC-01 sprawdza, czy aplikacja działa i ma przypiętą wersję.
 
-Oba dokumenty są po angielsku.
+Szczegóły (oba dokumenty są po angielsku):
 
 - [Przypadki testowe](docs/test-cases.md): wszystkie zautomatyzowane przypadki z krokami i oczekiwanymi wynikami.
 - [Znane błędy](docs/known-bugs.md): miejsca, w których aplikacja odbiega od swojej dokumentacji, i testy, które je obejmują.
@@ -256,6 +278,10 @@ npm run sut:down
 Aplikacja działa pod adresem `http://localhost:3000`. Jeśli port jest zajęty, ustaw w `.env` zmienne `SUT_PORT` i `BASE_URL` na inny port, np. `3100`.
 
 Uruchamiaj aplikację przez `npm run sut:up`, a nie ręcznie. Kontener uruchomiony bez `SYNTHETIC_TOKEN` ogranicza ruch do 100 zapytań na 30 sekund, a testy UI kończą się wtedy błędem „Too many requests”.
+
+### Jak czytać wyniki
+
+Pełne uruchomienie kończy się zaliczeniem wszystkich testów, mimo że aplikacja ma znane błędy. Testy, które trafiają na znany błąd (FARM-03, FIN-07 i MKT-11), sprawdzają zachowanie opisane w dokumentacji i mają oznaczenie `test.fail()`, więc Playwright oczekuje, że się nie powiodą. Gdy błąd w aplikacji zostanie naprawiony, taki test zostanie zgłoszony jako nieudany z komunikatem „Expected to fail, but passed”. To sygnał, żeby usunąć `test.fail()`.
 
 ### Skrypty npm
 
@@ -310,20 +336,20 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 
 ## Technologie
 
-| Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                                                   | Status |
-| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Test runner         | Playwright Test                                       | Testy UI, API i frontendu na mockach, fixtures, równoległe workery, ponowienia, trace                                                 | ✅     |
-| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API, fixtures i dane testowe                                                                           | ✅     |
-| Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                                                                       | ✅     |
-| Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu                                                                                          | ✅     |
-| Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań                                          | ✅     |
-| Formatowanie        | Prettier                                              | Jeden styl kodu, stosowany automatycznie                                                                                              | ✅     |
-| Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem                                                | ✅     |
-| Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                                                                       | ✅     |
-| Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla narzędzi CI; trace przy błędzie, a w testach UI także screenshot i video                         | ✅     |
-| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                                            | ✅     |
-| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                                          | ✅     |
-| CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i regresja przy każdym pull requeście i co noc, testy smoke przy każdym pushu do `main`; raport jako artefakt | ✅     |
+| Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                                                   |
+| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Test runner         | Playwright Test                                       | Testy UI, API i frontendu na mockach, fixtures, równoległe workery, ponowienia, trace                                                 |
+| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API, fixtures i dane testowe                                                                           |
+| Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                                                                       |
+| Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu                                                                                          |
+| Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań                                          |
+| Formatowanie        | Prettier                                              | Jeden styl kodu, stosowany automatycznie                                                                                              |
+| Git hooks           | Husky + lint-staged                                   | Lint i formatowanie zmienionych plików, potem sprawdzenie typów, przed każdym commitem                                                |
+| Konfiguracja        | dotenv + zod                                          | Wczytuje `.env` dla środowiska i od razu zgłasza błędne zmienne                                                                       |
+| Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla narzędzi CI; trace przy błędzie, a w testach UI także screenshot i video                         |
+| Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                                            |
+| Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                                          |
+| CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i regresja przy każdym pull requeście i co noc, testy smoke przy każdym pushu do `main`; raport jako artefakt |
 
 ### Dlaczego te narzędzia
 
@@ -358,9 +384,41 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 └── CLAUDE.md                # zasady współpracy z asystentem AI
 ```
 
+## Założenia
+
+- **Wyrocznią jest dokumentacja aplikacji.** Oczekiwane wyniki pochodzą z `/docs.html` i specyfikacji API. Gdy aplikacja działa inaczej, test zachowuje oczekiwanie z dokumentacji, a różnica trafia do [znanych błędów](docs/known-bugs.md).
+- **Każdy test tworzy własnych użytkowników i dane** przez API. Konta demo aplikacji nigdy nie są zmieniane, więc testy można uruchamiać równolegle i wielokrotnie na tej samej instancji.
+- **Aplikacja działa w lokalnym, jednorazowym kontenerze.** Testy nie sprzątają po sobie. Dane są przechowywane w kontenerze, więc usuwa je `npm run sut:down`.
+- **Ruch testowy omija ogólny limit zapytań** dzięki wspólnemu tokenowi. To mechanizm, który aplikacja udostępnia na potrzeby monitoringu. Bez niego równoległe testy przekraczałyby 100 zapytań na 30 sekund.
+- **Testy UI korzystają tylko z samej aplikacji.** Zapytania do innych hostów, np. do CDN z ikonami, są blokowane, więc wolny zewnętrzny serwis nie zepsuje przebiegu.
+
+## Ograniczenia
+
+- **Przeglądarki:** tylko Chromium w wersji desktopowej. Firefox, WebKit i ekrany mobilne można dodać jako kolejne projekty w konfiguracji Playwrighta.
+- **Pominięte moduły:** te za feature flagami (np. alerty, formularz kontaktowy i mapa) oraz role administratora, bo dokumentacja nie podaje konta administratora.
+- **Pominięte rodzaje testów:** wydajności, dostępności, wizualne i bezpieczeństwa. Testy wydajności pasowałyby do tego repozytorium jako osobny zestaw w k6, który nie blokuje pull requestów. Dokumentacja aplikacji nie podaje wymagań wydajnościowych, które można by sprawdzić.
+- **Limit zapytań nie jest testowany,** bo ruch testowy go omija.
+- **Błędy bez testu:** BUG-02 do BUG-05 są opisane, ale nie obejmuje ich żaden test automatyczny.
+- **Jedno ponowienie w CI:** test, który przechodzi dopiero za drugim razem, nie przerywa przebiegu. Raport oznacza go jako „flaky” i warto wtedy zbadać przyczynę.
+
 ## Użycie AI
 
-Framework powstaje z pomocą Claude Code (asystenta AI do programowania). Zasady tej współpracy, w tym role, sposób pracy z gitem i zasady testowania, są opisane w [`CLAUDE.md`](CLAUDE.md). Commity tworzone z pomocą AI mają trailer `Co-Authored-By: Claude`. Każdą zmianę przegląda i zatwierdza właściciel repozytorium. Pełniejszy opis pojawi się po ukończeniu projektu.
+Framework powstał we współpracy z Claude Code, asystentem AI do programowania. Większość kodu i dokumentacji napisał asystent, pod kierunkiem właściciela repozytorium.
+
+| Właściciel                                                | Asystent AI                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| Wybrał zakres, pięć scenariuszy, narzędzia i architekturę | Poznał aplikację i jej dokumentację, proponował rozwiązania    |
+| Ustalił zasady współpracy w [`CLAUDE.md`](CLAUDE.md)      | Pisał kod, testy i dokumentację według tych zasad              |
+| Podważał wyniki, poprawiał błędy i zatwierdzał commity    | Uruchamiał testy i zgłaszał wyniki, także niepowodzenia        |
+| Scalał każdy pull request                                 | Niczego nie wypychał, nie scalał ani nie publikował bez prośby |
+
+Jak sprawdzano wyniki:
+
+- **Testy były uruchamiane na prawdziwej aplikacji,** wielokrotnie i równolegle, a nie tylko oceniane na podstawie kodu.
+- **Błędy zostały odtworzone na działającej aplikacji,** zanim trafiły na listę.
+- **Asystent popełniał błędy, które zostały poprawione.** Na przykład początkowo nie odtworzył błędu z separatorem dziesiętnym (BUG-06), bo próbował tylko kropki. Właściciel wskazał przecinek i to potwierdziło błąd.
+
+Commity tworzone z asystentem mają trailer `Co-Authored-By: Claude`.
 
 ## Zalecane rozszerzenia VS Code
 
