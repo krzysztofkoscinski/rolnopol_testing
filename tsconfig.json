@@ -32,5 +32,5 @@
       "@test-data/*": ["./src/test-data/*"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "performance/**/*.ts", "playwright.config.ts"]
 }

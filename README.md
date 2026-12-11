@@ -79,6 +79,7 @@ A full run ends with all tests passed, even though the app has known bugs. Tests
 | `npm run test:regression`                  | Regression suite: all tests, same as `npm test`      |
 | `npm run test:headed`                      | Run with a visible browser (no effect on API tests)  |
 | `npm run test:ui-mode`                     | Open Playwright UI mode                              |
+| `npm run test:perf`                        | Performance benchmark in k6 (about 2.5 minutes)      |
 | `npm run report`                           | Open the last HTML report                            |
 | `npm run sut:up` / `sut:down` / `sut:logs` | Start, stop or follow the logs of the app under test |
 | `npm run lint` / `lint:fix`                | ESLint                                               |
@@ -119,6 +120,19 @@ Each run has two jobs:
 
 The HTML report and the JUnit file are kept for 14 days as the `playwright-report-<suite>` artifact of each run. To see the report with traces, unpack the artifact and run `npx playwright show-report <folder>/playwright-report`.
 
+## Performance benchmark
+
+A [k6 script](performance/benchmark.ts) measures how fast the app answers its most common reads: fields, marketplace offers and the account. Ten virtual users send requests without pauses for two minutes, after a short warm-up.
+
+Start it with `npm run test:perf`. k6 does not need to be installed, because it runs in a container.
+
+The result shows the throughput, the latency (p50, p95 and p99) and the share of failed requests. A run fails only when 1% or more of the requests fail. There is no limit for speed, and the benchmark is not part of CI, for two reasons:
+
+- The app's version is pinned, so its performance does not change between runs. A limit would react to the machine, not to the app.
+- Results vary a lot without any change in the app. On one computer, p99 ranged from 25 to 33 ms in three runs in a row. Throughput was about 550 requests per second in those runs, but only 427 later the same day.
+
+A limit makes sense when the app's version changes. To detect a drop of 15%, for example, measure the old and the new version on the same machine in the same run, several times in turns, and compare the medians.
+
 ## Tech stack
 
 | Category       | Tool                                                  | Purpose in this repo                                                                                                                             |
@@ -134,6 +148,7 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 | Reporting      | Playwright HTML + JUnit reporters                     | HTML report for people, JUnit XML for CI tools; trace on failure, plus screenshot and video in UI tests                                          |
 | API contracts  | zod                                                   | Validates API response schemas in tests                                                                                                          |
 | Test data      | Faker                                                 | Unique users and farm resources for each test                                                                                                    |
+| Performance    | k6                                                    | Measures throughput and latency, started by hand                                                                                                 |
 | CI/CD          | GitHub Actions                                        | Lint, type check and regression tests on every pull request and every night, smoke tests on every push to `main`; report uploaded as an artifact |
 
 ### Why these tools
@@ -161,6 +176,7 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 ├── tests/
 │   ├── api/                 # API tests (Playwright project: api)
 │   └── ui/                  # UI, hybrid and mocked tests (project: chromium)
+├── performance/             # k6 benchmark
 ├── docs/                    # test cases and known bugs
 ├── docker-compose.yml       # app under test, pinned version + healthcheck
 ├── playwright.config.ts     # projects, reporters, timeouts, shared headers
@@ -182,7 +198,8 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 - **Browsers:** only desktop Chromium. Firefox, WebKit and mobile sizes would be additional Playwright projects in the configuration. The layout on a phone screen was checked once, outside the automated tests, and the problems are described in [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Modules left out:** those behind feature flags (such as alerts, contact form and map), and admin roles, because the documentation gives no admin account.
 - **Accessibility has no automated tests.** It was audited once with Lighthouse, and the results are in [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
-- **Types of testing left out:** performance, visual and security tests. Performance tests would fit in this repository as a separate k6 suite that does not block pull requests. The app's documentation sets no performance targets to check against.
+- **Types of testing left out:** visual and security tests.
+- **Performance:** the [benchmark](#performance-benchmark) covers only reads and has no limit for speed, because the app's documentation sets no performance targets.
 - **Rate limiting is not tested,** because test traffic skips it.
 - **Bugs without a test:** BUG-02 to BUG-05 are documented, but no automated test covers them.
 - **One retry in CI:** a test that passes only on the second attempt does not fail the run. The report marks it as "flaky", and it should be investigated.
@@ -295,6 +312,7 @@ Pełne uruchomienie kończy się zaliczeniem wszystkich testów, mimo że aplika
 | `npm run test:regression`                  | Zestaw regresji: wszystkie testy, tak samo jak `npm test`      |
 | `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką (bez wpływu na testy API) |
 | `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                                    |
+| `npm run test:perf`                        | Pomiar wydajności w k6 (około 2,5 minuty)                      |
 | `npm run report`                           | Otwiera ostatni raport HTML                                    |
 | `npm run sut:up` / `sut:down` / `sut:logs` | Start, zatrzymanie lub podgląd logów testowanej aplikacji      |
 | `npm run lint` / `lint:fix`                | ESLint                                                         |
@@ -335,6 +353,19 @@ Każdy przebieg ma dwa kroki:
 
 Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwright-report-<zestaw>` każdego przebiegu. Żeby zobaczyć raport z trace, rozpakuj artefakt i uruchom `npx playwright show-report <folder>/playwright-report`.
 
+## Pomiar wydajności
+
+[Skrypt k6](performance/benchmark.ts) mierzy, jak szybko aplikacja odpowiada na najczęstsze odczyty: pola, oferty marketplace i konto. Dziesięciu wirtualnych użytkowników wysyła zapytania bez przerw przez dwie minuty, po krótkiej rozgrzewce.
+
+Pomiar uruchamia `npm run test:perf`. Nie trzeba instalować k6, bo działa w kontenerze.
+
+Wynik pokazuje przepustowość, opóźnienia (p50, p95 i p99) i odsetek nieudanych zapytań. Przebieg kończy się błędem tylko wtedy, gdy nie powiedzie się co najmniej 1% zapytań. Pomiar nie ma progu szybkości i nie jest częścią CI z dwóch powodów:
+
+- Wersja aplikacji jest przypięta, więc jej wydajność nie zmienia się między przebiegami. Próg reagowałby na maszynę, a nie na aplikację.
+- Wyniki mocno się wahają bez żadnej zmiany w aplikacji. Na jednym komputerze p99 wynosiło od 25 do 33 ms w trzech pomiarach z rzędu. Przepustowość wynosiła wtedy około 550 zapytań na sekundę, ale później tego samego dnia tylko 427.
+
+Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trzeba zmierzyć starą i nową wersję na tej samej maszynie, w tym samym przebiegu, po kilka razy na zmianę, i porównać mediany.
+
 ## Technologie
 
 | Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                                                   |
@@ -350,6 +381,7 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 | Raporty             | Reportery HTML i JUnit Playwrighta                    | Raport HTML dla ludzi, JUnit XML dla narzędzi CI; trace przy błędzie, a w testach UI także screenshot i video                         |
 | Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                                            |
 | Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                                          |
+| Wydajność           | k6                                                    | Mierzy przepustowość i opóźnienia, uruchamiany ręcznie                                                                                |
 | CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i regresja przy każdym pull requeście i co noc, testy smoke przy każdym pushu do `main`; raport jako artefakt |
 
 ### Dlaczego te narzędzia
@@ -377,6 +409,7 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 ├── tests/
 │   ├── api/                 # testy API (projekt Playwrighta: api)
 │   └── ui/                  # testy UI, hybrydowe i na mockach (projekt: chromium)
+├── performance/             # pomiar wydajności w k6
 ├── docs/                    # przypadki testowe i znane błędy
 ├── docker-compose.yml       # testowana aplikacja, przypięta wersja + healthcheck
 ├── playwright.config.ts     # projekty, reportery, timeouty, wspólne nagłówki
@@ -398,7 +431,8 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 - **Przeglądarki:** tylko Chromium w wersji desktopowej. Firefox, WebKit i ekrany mobilne można dodać jako kolejne projekty w konfiguracji Playwrighta. Układ stron na ekranie telefonu sprawdzono jednorazowo, poza testami automatycznymi, a problemy opisuje [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Pominięte moduły:** te za feature flagami (np. alerty, formularz kontaktowy i mapa) oraz role administratora, bo dokumentacja nie podaje konta administratora.
 - **Dostępność nie ma testów automatycznych.** Została sprawdzona jednorazowo w Lighthouse, a wyniki opisuje [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
-- **Pominięte rodzaje testów:** wydajności, wizualne i bezpieczeństwa. Testy wydajności pasowałyby do tego repozytorium jako osobny zestaw w k6, który nie blokuje pull requestów. Dokumentacja aplikacji nie podaje wymagań wydajnościowych, które można by sprawdzić.
+- **Pominięte rodzaje testów:** wizualne i bezpieczeństwa.
+- **Wydajność:** [pomiar](#pomiar-wydajności) obejmuje tylko odczyty i nie ma progu szybkości, bo dokumentacja aplikacji nie podaje wymagań wydajnościowych.
 - **Limit zapytań nie jest testowany,** bo ruch testowy go omija.
 - **Błędy bez testu:** BUG-02 do BUG-05 są opisane, ale nie obejmuje ich żaden test automatyczny.
 - **Jedno ponowienie w CI:** test, który przechodzi dopiero za drugim razem, nie przerywa przebiegu. Raport oznacza go jako „flaky” i warto wtedy zbadać przyczynę.
