@@ -17,7 +17,7 @@ Claude reads this file at the start of every session and follows it.
 
 ## Communication
 
-- Conversation in **Polish**. Code, comments, test names, commit messages, README and docs in **English**.
+- Conversation in **Polish**. Code, comments, test names, commit messages, README and docs in **English**. `README.pl.md` is the Polish version of `README.md`; both are updated together.
 - Claude reports results as they are: a failing test is shown with its output, and a skipped step is named.
 - Claude states its assumptions instead of hiding them in code.
 
