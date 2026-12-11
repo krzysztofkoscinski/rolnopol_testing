@@ -219,6 +219,10 @@ Lighthouse is downloaded with `npx` in a pinned version, only when the audit run
 - **Bugs without a test:** BUG-02 to BUG-05 are documented, but no automated test covers them.
 - **One retry in CI:** a test that passes only on the second attempt does not fail the run. The report marks it as "flaky", and it should be investigated.
 
+## Author
+
+Krzysztof Kościński. I use two GitHub accounts, [krzysztofkoscinski](https://github.com/krzysztofkoscinski) and [akudama-ghost](https://github.com/akudama-ghost), and the commit history contains both. Commits from either account are equally my work, created together with Claude Code as described below.
+
 ## Use of AI
 
 This framework was built together with Claude Code, an AI coding assistant. Most of the code and documentation was written by the assistant, under the direction of the repository owner.
@@ -466,6 +470,10 @@ Lighthouse jest pobierany przez `npx` w przypiętej wersji dopiero przy audycie,
 - **Limit zapytań nie jest testowany,** bo ruch testowy go omija.
 - **Błędy bez testu:** BUG-02 do BUG-05 są opisane, ale nie obejmuje ich żaden test automatyczny.
 - **Jedno ponowienie w CI:** test, który przechodzi dopiero za drugim razem, nie przerywa przebiegu. Raport oznacza go jako „flaky” i warto wtedy zbadać przyczynę.
+
+## Autor
+
+Krzysztof Kościński. Korzystam z dwóch kont GitHub, [krzysztofkoscinski](https://github.com/krzysztofkoscinski) i [akudama-ghost](https://github.com/akudama-ghost), i oba występują w historii commitów. Commity z obu kont są w równym stopniu moją pracą, wykonaną we współpracy z Claude Code, co opisuje kolejna sekcja.
 
 ## Użycie AI
 
