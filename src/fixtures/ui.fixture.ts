@@ -3,25 +3,30 @@ import { env } from '@config/env';
 import { AssignmentsPage } from '@pages/assignments.page';
 import { HeaderComponent } from '@pages/components/header.component';
 import { FarmPage } from '@pages/farm.page';
+import { FinancialPage } from '@pages/financial.page';
 import { LoginPage } from '@pages/login.page';
 import { MarketplacePage } from '@pages/marketplace.page';
 import { ProfilePage } from '@pages/profile.page';
 import { test as apiTest, type TestUser } from './api.fixture';
+
+/** What the browser needs to know about a logged-in user. */
+export type BrowserUser = Pick<TestUser, 'id' | 'token' | 'displayedName'>;
 
 interface UiFixtures {
   header: HeaderComponent;
   loginPage: LoginPage;
   profilePage: ProfilePage;
   farmPage: FarmPage;
+  financialPage: FinancialPage;
   assignmentsPage: AssignmentsPage;
   /** Logs the browser in with the user's API session, without going through the login form. */
-  loginAs: (user: TestUser) => Promise<void>;
+  loginAs: (user: BrowserUser) => Promise<void>;
   /** Opens the marketplace in a separate browser session, so that several users can trade in one test. */
   openMarketplaceAs: (user: TestUser) => Promise<MarketplacePage>;
 }
 
 /** The same cookies the app sets after a login through the form. */
-function sessionCookies(user: TestUser) {
+function sessionCookies(user: BrowserUser) {
   const cookies = {
     rolnopolToken: user.token,
     rolnopolIsLogged: 'true',
@@ -47,6 +52,10 @@ export const test = apiTest.extend<UiFixtures>({
 
   farmPage: async ({ page }, use) => {
     await use(new FarmPage(page));
+  },
+
+  financialPage: async ({ page }, use) => {
+    await use(new FinancialPage(page));
   },
 
   assignmentsPage: async ({ page }, use) => {

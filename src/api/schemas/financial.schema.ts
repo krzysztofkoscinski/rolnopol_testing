@@ -24,11 +24,20 @@ export const accountSchema = z.object({
   transactions: z.array(transactionSchema).optional(),
 });
 
+export const statisticsSchema = z.object({
+  currentBalance: z.number(),
+  totalIncome: z.number(),
+  totalExpenses: z.number(),
+  transactionCount: z.number().int().nonnegative(),
+});
+
 export const accountResponseSchema = successEnvelope(z.object({ account: accountSchema }));
 export const transactionResponseSchema = successEnvelope(z.object({ transaction: transactionSchema }));
 export const transactionListResponseSchema = successEnvelope(
   z.object({ transactions: z.array(transactionSchema), total: z.number().int().nonnegative() }),
 );
+export const statisticsResponseSchema = successEnvelope(z.object({ statistics: statisticsSchema }));
 
 export type Account = z.infer<typeof accountSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
+export type Statistics = z.infer<typeof statisticsSchema>;
