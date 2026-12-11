@@ -21,9 +21,11 @@ export abstract class BaseApiClient {
     path: string,
     schema: S,
     data?: unknown,
+    options: { timeout?: number } = {},
   ): Promise<ApiResponse<S>> {
     const url = new URL(path, env.API_URL).toString();
     const response = await this.request.fetch(url, {
+      ...options,
       method,
       data,
       headers: this.token ? { token: this.token } : {},

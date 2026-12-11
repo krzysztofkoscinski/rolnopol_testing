@@ -1,4 +1,5 @@
 import { type PaymentCard, testCards } from '@test-data/cards';
+import { MONEY_OPERATION_TIMEOUT } from '@config/timeouts';
 import { BaseApiClient } from '../base-api-client';
 import {
   accountResponseSchema,
@@ -22,11 +23,17 @@ export class FinancialClient extends BaseApiClient {
 
   /** Adds money to the account: an `income` transaction paid with a test card. */
   topUp(amount: number, card: PaymentCard = testCards.visa, description = 'Account top-up') {
-    return this.send('POST', 'financial/transactions', transactionResponseSchema, {
-      type: 'income',
-      amount,
-      description,
-      ...card,
-    });
+    return this.send(
+      'POST',
+      'financial/transactions',
+      transactionResponseSchema,
+      {
+        type: 'income',
+        amount,
+        description,
+        ...card,
+      },
+      { timeout: MONEY_OPERATION_TIMEOUT },
+    );
   }
 }

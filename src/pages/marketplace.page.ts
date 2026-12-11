@@ -1,8 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Field } from '@api/schemas/farm.schema';
-
-/** A purchase takes 4-6 s, and longer when parallel tests buy at the same time, because the server queues them. */
-const PURCHASE_TIMEOUT = 30_000;
+import { MONEY_OPERATION_TIMEOUT } from '@config/timeouts';
 
 export class MarketplacePage {
   static readonly path = '/marketplace.html';
@@ -71,7 +69,7 @@ export class MarketplacePage {
   async buy(itemName: string): Promise<void> {
     await this.offer(itemName).getByRole('button', { name: 'Buy Now' }).click();
     await Promise.all([
-      this.page.waitForResponse('**/api/v1/marketplace/buy', { timeout: PURCHASE_TIMEOUT }),
+      this.page.waitForResponse('**/api/v1/marketplace/buy', { timeout: MONEY_OPERATION_TIMEOUT }),
       this.confirmButton.click(),
     ]);
   }
