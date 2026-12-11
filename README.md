@@ -126,7 +126,9 @@ A [k6 script](performance/benchmark.ts) measures how fast the app answers its mo
 
 Start it with `npm run test:perf`. k6 does not need to be installed, because it runs in a container.
 
-The result shows the throughput, the latency (p50, p95 and p99) and the share of failed requests. A run fails only when 1% or more of the requests fail. There is no limit for speed, and the benchmark is not part of CI, for two reasons:
+To run it on GitHub, open **Actions → Performance benchmark → Run workflow**. The result appears in the summary of the run, together with the processor of the machine.
+
+The result shows the throughput, the latency (p50, p95 and p99) and the share of failed requests. A run fails only when 1% or more of the requests fail. There is no limit for speed, and the benchmark never starts by itself or blocks a pull request, for two reasons:
 
 - The app's version is pinned, so its performance does not change between runs. A limit would react to the machine, not to the app.
 - Results vary a lot without any change in the app. On one computer, p99 ranged from 25 to 33 ms in three runs in a row. Throughput was about 550 requests per second in those runs, but only 427 later the same day.
@@ -164,7 +166,7 @@ A limit makes sense when the app's version changes. To detect a drop of 15%, for
 
 ```
 .
-├── .github/workflows/       # CI workflow
+├── .github/workflows/       # CI and performance benchmark workflows
 ├── src/
 │   ├── config/              # validated environment config, shared timeouts
 │   ├── api/                 # API clients and zod schemas
@@ -359,7 +361,9 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 
 Pomiar uruchamia `npm run test:perf`. Nie trzeba instalować k6, bo działa w kontenerze.
 
-Wynik pokazuje przepustowość, opóźnienia (p50, p95 i p99) i odsetek nieudanych zapytań. Przebieg kończy się błędem tylko wtedy, gdy nie powiedzie się co najmniej 1% zapytań. Pomiar nie ma progu szybkości i nie jest częścią CI z dwóch powodów:
+Żeby uruchomić go na GitHubie, otwórz **Actions → Performance benchmark → Run workflow**. Wynik pojawia się w podsumowaniu przebiegu, razem z nazwą procesora maszyny.
+
+Wynik pokazuje przepustowość, opóźnienia (p50, p95 i p99) i odsetek nieudanych zapytań. Przebieg kończy się błędem tylko wtedy, gdy nie powiedzie się co najmniej 1% zapytań. Pomiar nie ma progu szybkości, nie uruchamia się sam i nie blokuje pull requestów z dwóch powodów:
 
 - Wersja aplikacji jest przypięta, więc jej wydajność nie zmienia się między przebiegami. Próg reagowałby na maszynę, a nie na aplikację.
 - Wyniki mocno się wahają bez żadnej zmiany w aplikacji. Na jednym komputerze p99 wynosiło od 25 do 33 ms w trzech pomiarach z rzędu. Przepustowość wynosiła wtedy około 550 zapytań na sekundę, ale później tego samego dnia tylko 427.
@@ -397,7 +401,7 @@ Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trz
 
 ```
 .
-├── .github/workflows/       # workflow CI
+├── .github/workflows/       # workflow CI i pomiaru wydajności
 ├── src/
 │   ├── config/              # sprawdzana konfiguracja środowiska, wspólne timeouty
 │   ├── api/                 # klienty API i schematy zod
