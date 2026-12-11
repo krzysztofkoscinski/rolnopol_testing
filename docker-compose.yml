@@ -14,3 +14,17 @@ services:
       timeout: 3s
       retries: 20
       start_period: 10s
+
+  # Performance benchmark, started only by 'npm run test:perf'
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [perf]
+    depends_on:
+      rolnopol:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://rolnopol:3000
+      SYNTHETIC_TOKEN: ${SYNTHETIC_TOKEN:-}
+    volumes:
+      - ./performance:/performance:ro
+    command: run --quiet /performance/benchmark.ts

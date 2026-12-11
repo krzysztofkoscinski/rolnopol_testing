@@ -37,6 +37,14 @@ export default defineConfig(
   },
 
   {
+    files: ['performance/**/*.ts'],
+    rules: {
+      // k6 describes its options with classes, but expects plain objects
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+    },
+  },
+
+  {
     files: ['**/*.mjs'],
     extends: [js.configs.recommended],
   },

@@ -23,12 +23,14 @@
     "test:api": "playwright test --project=api",
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "npm test",
-    "test:ui-mode": "playwright test --ui"
+    "test:ui-mode": "playwright test --ui",
+    "test:perf": "docker compose run --rm -T k6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.2",
+    "@types/k6": "^2.4.1",
     "@types/node": "^24.19.5",
     "dotenv": "^18.0.10",
     "eslint": "^10.16.0",
