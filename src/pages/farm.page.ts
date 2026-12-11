@@ -22,6 +22,9 @@ export class FarmPage {
 
   async goto(): Promise<void> {
     await this.page.goto(FarmPage.path);
+    // The page adds this search box and activates its "Add" buttons in one step, once all lists are loaded.
+    // Before that, clicking the buttons does nothing.
+    await this.page.getByPlaceholder('Search fields').waitFor();
   }
 
   /** Number in the page header. The app fills it in about 2 s after the page loads and does not refresh it later. */
