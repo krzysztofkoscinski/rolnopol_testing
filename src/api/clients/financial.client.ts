@@ -2,6 +2,7 @@ import { type PaymentCard, testCards } from '@test-data/cards';
 import { BaseApiClient } from '../base-api-client';
 import {
   accountResponseSchema,
+  statisticsResponseSchema,
   transactionListResponseSchema,
   transactionResponseSchema,
 } from '../schemas/financial.schema';
@@ -9,6 +10,10 @@ import {
 export class FinancialClient extends BaseApiClient {
   getAccount() {
     return this.send('GET', 'financial/account', accountResponseSchema);
+  }
+
+  getStatistics() {
+    return this.send('GET', 'financial/stats', statisticsResponseSchema);
   }
 
   listTransactions() {

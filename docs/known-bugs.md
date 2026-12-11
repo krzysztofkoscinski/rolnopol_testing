@@ -4,15 +4,16 @@ Places where Rolnopol **v1.126.0** deviates from its own documentation (`/docs.h
 
 ## Overview
 
-| ID     | Title                                               | Area        | Severity | Covered by                                                                      |
-| ------ | --------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------- |
-| BUG-01 | A field with assigned staff can be sold             | Marketplace | High     | [MKT-11](test-cases.md#mkt-09-mkt-10-mkt-11-assigned-asset-cannot-change-owner) |
-| BUG-02 | The user profile has no account creation date       | Profile     | Medium   | –                                                                               |
-| BUG-03 | Transfer errors name the wrong problem              | Finance     | Low      | –                                                                               |
-| BUG-04 | Creating an offer puts the status code in `message` | Marketplace | Low      | –                                                                               |
-| BUG-05 | The documented logout address does not exist        | Login       | Low      | –                                                                               |
+| ID     | Title                                                      | Area        | Severity | Covered by                                                                                  |
+| ------ | ---------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------- |
+| BUG-01 | A field with assigned staff can be sold                    | Marketplace | High     | [MKT-11](test-cases.md#mkt-09-mkt-10-mkt-11-assigned-asset-cannot-change-owner)             |
+| BUG-02 | The user profile has no account creation date              | Profile     | Medium   | –                                                                                           |
+| BUG-03 | Transfer errors name the wrong problem                     | Finance     | Low      | –                                                                                           |
+| BUG-04 | Creating an offer puts the status code in `message`        | Marketplace | Low      | –                                                                                           |
+| BUG-05 | The documented logout address does not exist               | Login       | Low      | –                                                                                           |
+| BUG-06 | An amount typed with a decimal comma can lose its decimals | Finance     | High     | [FIN-07](test-cases.md#fin-07-fin-08-amount-typed-with-a-decimal-separator-is-sent-in-full) |
 
-Severity: **High** breaks a business rule, **Medium** loses information the user should see, **Low** is misleading but has no effect on data.
+Severity: **High** breaks a business rule or saves wrong data, **Medium** loses information the user should see, **Low** is misleading but has no effect on data.
 
 ## BUG-01: A field with assigned staff can be sold
 
@@ -52,6 +53,23 @@ Severity: **High** breaks a business rule, **Medium** loses information the user
 - **Expected:** The session ends. This is the address given in `/docs.html`, section "Registration & Login".
 - **Actual:** HTTP 404. Logout works at `POST /api/v1/logout`.
 
+## BUG-06: An amount typed with a decimal comma can lose its decimals
+
+The amount field of the "Add New Transaction" form on `/financial.html` accepts both a comma and a dot. Its own hint uses the comma ("between 0,01 and 9 999 ROL").
+
+- **Steps:** Choose "Income", fill in the form and type the amount with a comma. Submit it in one of the ways listed below.
+- **Expected:** The comma and the dot give the same result: the typed amount is saved, or rejected if it is over the limit.
+- **Actual:** The part after the comma is ignored. For 10,55 and 9999,99 the form saves the wrong amount and reports success:
+
+| Amount  | Submitted with                      | With a comma                                        | With a dot                                 |
+| ------- | ----------------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| 10.55   | Enter, with the cursor in the field | Saved as 10 ROL                                     | Saved as 10.55 ROL                         |
+| 0.50    | Enter, with the cursor in the field | Rejected: "Please enter an amount"                  | Saved as 0.50 ROL                          |
+| 9999.99 | Button or Enter                     | Saved as 9999 ROL, although the field shows 9999,99 | Rejected: "Amount cannot exceed 9 999 ROL" |
+
+- **Works correctly:** An amount within the limit, such as 10,55, is saved in full when the user leaves the field before submitting.
+- **Likely cause:** The page's script reads the amount with `parseFloat`, which stops at a comma. The comma is replaced only when the user leaves the field, and only for amounts within the limit.
+
 ## Other observations
 
 Behavior that looks wrong but that the documentation does not cover, so it is not counted as a bug.
@@ -67,6 +85,18 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 - **Steps:** Open another user's field offer on `/marketplace.html` and click "Buy Now". After the purchase, open "Transaction History".
 - **Observed:** The offer's title, the purchase confirmation and the history entry say, for example, "field #56". The offer card shows the real name only in its details.
 - **Impact:** The buyer confirms the purchase without seeing the name of the field.
+
+### OBS-03: The balance shows 0.00 ROL when it cannot be loaded
+
+- **Steps:** Open `/financial.html` while `GET /financial/account` answers with HTTP 500 (reproduced with a mocked response).
+- **Observed:** An error notification appears, but the balance still shows "0.00 ROL".
+- **Impact:** Once the notification is gone, the user may think that they have no money.
+
+### OBS-04: The top-up limit works only in the form
+
+- **Steps:** Top up 10,000 ROL, first in the form on `/financial.html`, then with `POST /financial/transactions`.
+- **Observed:** The form rejects the amount with "Amount cannot exceed 9 999 ROL". The API accepts it with HTTP 201.
+- **Impact:** The limit can be bypassed by calling the API directly.
 
 ## Adding a bug
 
