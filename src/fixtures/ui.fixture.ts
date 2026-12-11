@@ -1,8 +1,10 @@
+import type { BrowserContext } from '@playwright/test';
 import { env } from '@config/env';
 import { AssignmentsPage } from '@pages/assignments.page';
 import { HeaderComponent } from '@pages/components/header.component';
 import { FarmPage } from '@pages/farm.page';
 import { LoginPage } from '@pages/login.page';
+import { MarketplacePage } from '@pages/marketplace.page';
 import { ProfilePage } from '@pages/profile.page';
 import { test as apiTest, type TestUser } from './api.fixture';
 
@@ -14,6 +16,19 @@ interface UiFixtures {
   assignmentsPage: AssignmentsPage;
   /** Logs the browser in with the user's API session, without going through the login form. */
   loginAs: (user: TestUser) => Promise<void>;
+  /** Opens the marketplace in a separate browser session, so that several users can trade in one test. */
+  openMarketplaceAs: (user: TestUser) => Promise<MarketplacePage>;
+}
+
+/** The same cookies the app sets after a login through the form. */
+function sessionCookies(user: TestUser) {
+  const cookies = {
+    rolnopolToken: user.token,
+    rolnopolIsLogged: 'true',
+    rolnopolUserLabel: user.displayedName,
+    rolnopolUserId: String(user.id),
+  };
+  return Object.entries(cookies).map(([name, value]) => ({ name, value, url: env.BASE_URL }));
 }
 
 /** API fixtures extended with Page Objects and a quick browser login. */
@@ -40,15 +55,23 @@ export const test = apiTest.extend<UiFixtures>({
 
   loginAs: async ({ context }, use) => {
     await use(async (user) => {
-      // The same cookies the app sets after a login through the form
-      const cookies = {
-        rolnopolToken: user.token,
-        rolnopolIsLogged: 'true',
-        rolnopolUserLabel: user.displayedName,
-        rolnopolUserId: String(user.id),
-      };
-      await context.addCookies(Object.entries(cookies).map(([name, value]) => ({ name, value, url: env.BASE_URL })));
+      await context.addCookies(sessionCookies(user));
     });
+  },
+
+  openMarketplaceAs: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = [];
+
+    await use(async (user) => {
+      const context = await browser.newContext();
+      contexts.push(context);
+      await context.addCookies(sessionCookies(user));
+      const marketplace = new MarketplacePage(await context.newPage());
+      await marketplace.goto();
+      return marketplace;
+    });
+
+    await Promise.all(contexts.map((context) => context.close()));
   },
 });
 
