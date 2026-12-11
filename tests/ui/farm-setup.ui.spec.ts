@@ -45,7 +45,8 @@ test.describe('Farm setup', { tag: '@farm' }, () => {
         await expect(fieldItem).toContainText(staffName);
         await expect(fieldItem).toContainText(`${animal.amount} ${animal.type}`, { ignoreCase: true });
         await expect(farmPage.staff.item(staffName)).toContainText(field.name);
-        await expect(farmPage.animals.item(animal.type)).toContainText(field.name);
+        // An array accepts extra matches: the app sometimes lists an animal twice (BUG-07, covered by FARM-03)
+        await expect(farmPage.animals.item(animal.type)).toContainText([field.name]);
       });
     },
   );
@@ -64,12 +65,27 @@ test.describe('Farm setup', { tag: '@farm' }, () => {
 
     await farmPage.goto();
 
+    await expect(farmPage.fields.items).toHaveCount(fields.length);
     await expect(farmPage.fields.items).toContainText(fields.map(({ name }) => name));
-    await expect(farmPage.animals.items).toContainText(animals.map(({ type }) => type));
+    await expect(farmPage.staff.items).toHaveCount(1);
     await expect(farmPage.staff.items).toContainText([`${staff.name} ${staff.surname}`]);
+    // No count here: the app lists these animals twice (BUG-07, covered by FARM-03)
+    await expect(farmPage.animals.items).toContainText(animals.map(({ type }) => type));
     await expect(farmPage.total('Fields')).toHaveText('2');
     await expect(farmPage.total('Staff')).toHaveText('1');
     await expect(farmPage.total('Animals')).toHaveText('12');
     await expect(farmPage.total('Area (ha)')).toHaveText('14.5');
+  });
+
+  test('FARM-03: overview lists each animal group once', async ({ user, farmPage }) => {
+    test.fail(true, 'BUG-07: animals that are not placed on a field are listed twice.');
+    const animal = buildAnimal();
+    (await user.api.farm.createAnimal(animal)).data();
+
+    await farmPage.goto();
+
+    // The header is filled in after the lists, so from here on the list no longer changes
+    await expect(farmPage.total('Animals')).toHaveText(String(animal.amount));
+    await expect(farmPage.animals.item(animal.type)).toHaveCount(1);
   });
 });
