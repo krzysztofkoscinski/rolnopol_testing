@@ -4,7 +4,7 @@
 
 > 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
 
-A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 12 API tests and 8 UI tests today. Hybrid API + UI scenarios and frontend tests on mocked data are planned.
+A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 12 API tests and 10 UI tests today, including hybrid scenarios that prepare data and check results through the API. Frontend tests on mocked data are planned.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run tests the same version (**v1.126.0**).
 
@@ -19,8 +19,8 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | API layer: clients, zod contracts, Faker factories, fixtures               | ✅ Done        |
 | Scenario 4: marketplace rules (API)                                        | ✅ Done        |
 | Scenarios 1–2: login and farm setup (UI, Page Object Model)                | ✅ Done        |
-| Scenario 3: marketplace sale between two users (API + UI)                  | 🔜 Next        |
-| Scenario 5: balance and transaction history (frontend on mocked data)      | 🔜 Planned     |
+| Scenario 3: marketplace sale between two users (API + UI)                  | ✅ Done        |
+| Scenario 5: balance and transaction history (frontend on mocked data)      | 🔜 Next        |
 | GitHub Actions CI with HTML report artifact                                | 🔜 Planned     |
 | [Documentation of bugs](docs/known-bugs.md) found in the app               | 🚧 In progress |
 
@@ -119,7 +119,7 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 
 ### Why these tools
 
-- **Playwright Test, not Cypress.** One runner covers both UI and API tests. It has built-in parallel workers and can open several browser contexts in one test, which the planned two-user marketplace scenario needs. Its `page.route()` will handle network mocking.
+- **Playwright Test, not Cypress.** One runner covers both UI and API tests. It has built-in parallel workers and can open several browser contexts in one test, which the two-user marketplace scenario needs. Its `page.route()` will handle network mocking.
 - **Docker, not a local clone of the app.** With a pinned image tag, everyone tests the same Rolnopol version with no extra setup.
 - **Custom fixtures, not `beforeEach` hooks.** Page Objects, API clients and test users are injected into tests, so each test declares only what it needs.
 - **zod for config and contracts.** One library checks both environment variables at startup and API responses in tests, with readable errors in both places.
@@ -135,11 +135,12 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 │   ├── api/                 # API clients and zod schemas
 │   ├── pages/               # Page Objects and shared components
 │   ├── fixtures/            # custom Playwright fixtures
+│   ├── steps/               # API steps shared by tests
 │   ├── test-data/           # Faker factories and static test data
 │   └── mocks/               # 🔜 network mock payloads
 ├── tests/
 │   ├── api/                 # API tests (Playwright project: api)
-│   └── ui/                  # UI tests; 🔜 hybrid and mocked tests (project: chromium)
+│   └── ui/                  # UI and hybrid tests; 🔜 mocked tests (project: chromium)
 ├── docs/                    # test cases and known bugs
 ├── docker-compose.yml       # app under test, pinned version + healthcheck
 ├── playwright.config.ts     # projects, reporters, timeouts, shared headers
@@ -166,7 +167,7 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 > 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
 
-Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Obecnie zawiera 12 testów API i 8 testów UI. Scenariusze hybrydowe API + UI oraz testy frontendu na zamockowanych danych są zaplanowane.
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Obecnie zawiera 12 testów API i 10 testów UI, w tym scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API. Testy frontendu na zamockowanych danych są zaplanowane.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie testuje tę samą wersję (**v1.126.0**).
 
@@ -181,8 +182,8 @@ Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celo
 | Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | ✅ Gotowe      |
 | Scenariusz 4: reguły marketplace (API)                                         | ✅ Gotowe      |
 | Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | ✅ Gotowe      |
-| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | 🔜 Następny    |
-| Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | 🔜 Zaplanowane |
+| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | ✅ Gotowe      |
+| Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | 🔜 Następny    |
 | CI w GitHub Actions z raportem HTML jako artefaktem                            | 🔜 Zaplanowane |
 | [Opis błędów](docs/known-bugs.md) znalezionych w aplikacji                     | 🚧 W trakcie   |
 
@@ -283,7 +284,7 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 
 ### Dlaczego te narzędzia
 
-- **Playwright Test, a nie Cypress.** Jeden runner obsługuje testy UI i API. Ma wbudowane równoległe workery i pozwala otworzyć kilka kontekstów przeglądarki w jednym teście, czego wymaga zaplanowany scenariusz marketplace z dwoma użytkownikami. Mockowanie sieci zapewni `page.route()`.
+- **Playwright Test, a nie Cypress.** Jeden runner obsługuje testy UI i API. Ma wbudowane równoległe workery i pozwala otworzyć kilka kontekstów przeglądarki w jednym teście, czego wymaga scenariusz marketplace z dwoma użytkownikami. Mockowanie sieci zapewni `page.route()`.
 - **Docker, a nie lokalna kopia aplikacji.** Dzięki przypiętemu tagowi obrazu wszyscy testują tę samą wersję Rolnopol bez dodatkowej konfiguracji.
 - **Własne fixtures, a nie hooki `beforeEach`.** Page Objects, klienty API i użytkownicy testowi są wstrzykiwani do testów, więc każdy test deklaruje tylko to, czego potrzebuje.
 - **zod do konfiguracji i kontraktów.** Jedna biblioteka sprawdza zmienne środowiskowe przy starcie i odpowiedzi API w testach, w obu miejscach z czytelnymi błędami.
@@ -299,11 +300,12 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 │   ├── api/                 # klienty API i schematy zod
 │   ├── pages/               # Page Objects i wspólne komponenty
 │   ├── fixtures/            # własne fixtures Playwrighta
+│   ├── steps/               # kroki API wspólne dla testów
 │   ├── test-data/           # fabryki Faker i statyczne dane testowe
 │   └── mocks/               # 🔜 payloady do mockowania sieci
 ├── tests/
 │   ├── api/                 # testy API (projekt Playwrighta: api)
-│   └── ui/                  # testy UI; 🔜 hybrydowe i na mockach (projekt: chromium)
+│   └── ui/                  # testy UI i hybrydowe; 🔜 na mockach (projekt: chromium)
 ├── docs/                    # przypadki testowe i znane błędy
 ├── docker-compose.yml       # testowana aplikacja, przypięta wersja + healthcheck
 ├── playwright.config.ts     # projekty, reportery, timeouty, wspólne nagłówki
