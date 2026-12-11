@@ -123,6 +123,24 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 - **Fits on the screen:** The home, login, registration and profile pages, and the "Main" and "Assign" farm pages.
 - **Impact:** On a phone, users have to scroll sideways to read their finances or the documentation.
 
+### OBS-06: Accessibility problems on several pages
+
+- **Steps:** Run the Lighthouse accessibility audit in desktop mode (for example, in Chrome DevTools) on the pages below. Log in first for the farm, finance and marketplace pages.
+- **Observed:**
+
+| Page                        | Score | Main problems                                                                                                                                      |
+| --------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/marketplace.html`         | 88    | Two select lists have no name (the offer filter and the page size). Low contrast on the offer cards, including the price and the "Buy Now" button. |
+| `/docs.html`                | 91    | Low contrast in the demo accounts section. Skipped heading levels.                                                                                 |
+| `/financial.html`           | 93    | The category list in the "Add New Transaction" form has no name.                                                                                   |
+| `/staff-fields-main.html`   | 93    | Low contrast of page numbers and "Unassigned" labels.                                                                                              |
+| `/staff-fields-assign.html` | 93    | Low contrast in the staff summary.                                                                                                                 |
+
+- **On all audited pages after login:** The accessible name of the "Welcome, …" link in the header differs from its visible text, so voice control users cannot select it by what they see.
+- **No problems that lower the score:** The home, login, registration and profile pages score 100.
+- **Impact:** A screen reader cannot tell the user what the unnamed lists are for. Text with low contrast is hard to read for people with impaired vision.
+- **Limits of this check:** It was a single automated audit. It does not cover keyboard use or a real screen reader.
+
 ## Adding a bug
 
 1. Reproduce it on the pinned app version with a fresh test account.

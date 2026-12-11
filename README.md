@@ -179,9 +179,10 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 
 ## Limitations
 
-- **Browsers:** only desktop Chromium. Firefox, WebKit and mobile sizes would be additional Playwright projects in the configuration.
+- **Browsers:** only desktop Chromium. Firefox, WebKit and mobile sizes would be additional Playwright projects in the configuration. The layout on a phone screen was checked once, outside the automated tests, and the problems are described in [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Modules left out:** those behind feature flags (such as alerts, contact form and map), and admin roles, because the documentation gives no admin account.
-- **Types of testing left out:** performance, accessibility, visual and security tests. Performance tests would fit in this repository as a separate k6 suite that does not block pull requests. The app's documentation sets no performance targets to check against.
+- **Accessibility has no automated tests.** It was audited once with Lighthouse, and the results are in [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+- **Types of testing left out:** performance, visual and security tests. Performance tests would fit in this repository as a separate k6 suite that does not block pull requests. The app's documentation sets no performance targets to check against.
 - **Rate limiting is not tested,** because test traffic skips it.
 - **Bugs without a test:** BUG-02 to BUG-05 are documented, but no automated test covers them.
 - **One retry in CI:** a test that passes only on the second attempt does not fail the run. The report marks it as "flaky", and it should be investigated.
@@ -394,9 +395,10 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 
 ## Ograniczenia
 
-- **Przeglądarki:** tylko Chromium w wersji desktopowej. Firefox, WebKit i ekrany mobilne można dodać jako kolejne projekty w konfiguracji Playwrighta.
+- **Przeglądarki:** tylko Chromium w wersji desktopowej. Firefox, WebKit i ekrany mobilne można dodać jako kolejne projekty w konfiguracji Playwrighta. Układ stron na ekranie telefonu sprawdzono jednorazowo, poza testami automatycznymi, a problemy opisuje [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Pominięte moduły:** te za feature flagami (np. alerty, formularz kontaktowy i mapa) oraz role administratora, bo dokumentacja nie podaje konta administratora.
-- **Pominięte rodzaje testów:** wydajności, dostępności, wizualne i bezpieczeństwa. Testy wydajności pasowałyby do tego repozytorium jako osobny zestaw w k6, który nie blokuje pull requestów. Dokumentacja aplikacji nie podaje wymagań wydajnościowych, które można by sprawdzić.
+- **Dostępność nie ma testów automatycznych.** Została sprawdzona jednorazowo w Lighthouse, a wyniki opisuje [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+- **Pominięte rodzaje testów:** wydajności, wizualne i bezpieczeństwa. Testy wydajności pasowałyby do tego repozytorium jako osobny zestaw w k6, który nie blokuje pull requestów. Dokumentacja aplikacji nie podaje wymagań wydajnościowych, które można by sprawdzić.
 - **Limit zapytań nie jest testowany,** bo ruch testowy go omija.
 - **Błędy bez testu:** BUG-02 do BUG-05 są opisane, ale nie obejmuje ich żaden test automatyczny.
 - **Jedno ponowienie w CI:** test, który przechodzi dopiero za drugim razem, nie przerywa przebiegu. Raport oznacza go jako „flaky” i warto wtedy zbadać przyczynę.
