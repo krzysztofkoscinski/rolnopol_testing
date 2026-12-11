@@ -52,11 +52,12 @@ Claude reads this file at the start of every session and follows it.
 
 ## Commands
 
-| Command                                       | Purpose                                             |
-| --------------------------------------------- | --------------------------------------------------- |
-| `npm run sut:up` / `sut:down`                 | Start the app (waits for the healthcheck) / stop it |
-| `npm test`                                    | All tests                                           |
-| `npm run test:api` / `test:ui` / `test:smoke` | One subset of tests                                 |
-| `npm run test:ui-mode`                        | Playwright UI mode                                  |
-| `npm run lint` / `typecheck` / `format:check` | Quality gates (also run by CI)                      |
-| `npm run report`                              | Open the last HTML report                           |
+| Command                                       | Purpose                                                |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `npm run sut:up` / `sut:down`                 | Start the app (waits for the healthcheck) / stop it    |
+| `npm test`                                    | All tests                                              |
+| `npm run test:api` / `test:ui`                | Tests of one Playwright project                        |
+| `npm run test:smoke` / `test:regression`      | Suites run by CI: key functions (`@smoke`) / all tests |
+| `npm run test:ui-mode`                        | Playwright UI mode                                     |
+| `npm run lint` / `typecheck` / `format:check` | Quality gates (also run by CI)                         |
+| `npm run report`                              | Open the last HTML report                              |
