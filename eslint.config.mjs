@@ -6,7 +6,7 @@ import playwright from 'eslint-plugin-playwright';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['test-results/', 'playwright-report/', 'blob-report/', 'playwright/.cache/']),
+  globalIgnores(['test-results/', 'playwright-report/', 'blob-report/', 'accessibility-report/', 'playwright/.cache/']),
 
   {
     files: ['**/*.ts'],

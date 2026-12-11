@@ -4,7 +4,7 @@
   "private": true,
   "description": "Playwright + TypeScript test automation framework for the Rolnopol farm management app",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "scripts": {
     "test": "playwright test",
@@ -24,7 +24,8 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:regression": "npm test",
     "test:ui-mode": "playwright test --ui",
-    "test:perf": "docker compose run --rm -T k6"
+    "test:perf": "docker compose run --rm -T k6",
+    "test:a11y": "node accessibility/audit.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

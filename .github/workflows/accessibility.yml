@@ -1,0 +1,46 @@
+name: Accessibility audit
+
+# Started only by hand: the audit reports problems, but sets no minimum score
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Lighthouse audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # The app and the audit only have to share the same value, so a random one per run is enough
+      - name: Generate the synthetic traffic token
+        run: echo "SYNTHETIC_TOKEN=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Start Rolnopol
+        run: npm run sut:up
+      - name: Run the audit
+        run: npm run test:a11y
+      - name: Show the report in the run summary
+        run: |
+          { echo '```'; cat accessibility-report/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the full reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-report
+          path: |
+            accessibility-report/*.html
+            accessibility-report/report.txt
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Show Rolnopol logs
+        if: failure()
+        run: docker compose logs --tail=200 rolnopol
