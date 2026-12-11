@@ -16,7 +16,8 @@ export default defineConfig({
   ...(env.WORKERS ? { workers: env.WORKERS } : {}),
   reporter: reporters,
 
-  // Purchases and transfers are deliberately slow on the server side (~4-6 s)
+  // Some endpoints are deliberately slow on the server side: register ~3 s,
+  // top-up ~2 s, purchase and transfer ~4-6 s
   timeout: 60_000,
   expect: { timeout: 10_000 },
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Healthcheck', { tag: '@smoke' }, () => {
-  test('app under test is up and reports the pinned version', async ({ request }) => {
+  test('HC-01: app under test is up and reports the pinned version', async ({ request }) => {
     const response = await request.get('healthcheck');
 
     expect(response.ok()).toBe(true);
