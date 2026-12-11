@@ -22,6 +22,7 @@
     "sut:logs": "docker compose logs -f rolnopol",
     "test:api": "playwright test --project=api",
     "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "npm test",
     "test:ui-mode": "playwright test --ui"
   },
   "devDependencies": {

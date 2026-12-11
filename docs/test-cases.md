@@ -8,6 +8,11 @@ Expected results come from the app's documentation (`/docs.html`). Every test ti
 npx playwright test -g "MKT-04"
 ```
 
+The cases form two suites:
+
+- **Smoke** (`npm run test:smoke`): one case for each key function: HC-01, AUTH-01, FARM-01, SALE-01 and FIN-01. They carry the `@smoke` tag.
+- **Regression** (`npm run test:regression`): all cases.
+
 ## Overview
 
 | ID      | Level          | Title                                                                          | Area                | Expected outcome |
@@ -47,7 +52,7 @@ npx playwright test -g "MKT-04"
 
 ## Healthcheck
 
-Source: [`tests/api/healthcheck.api.spec.ts`](../tests/api/healthcheck.api.spec.ts) · Tag: `@smoke`
+Source: [`tests/api/healthcheck.api.spec.ts`](../tests/api/healthcheck.api.spec.ts)
 
 ### HC-01: app under test is up and reports the pinned version
 
@@ -61,8 +66,6 @@ Source: [`tests/ui/login.ui.spec.ts`](../tests/ui/login.ui.spec.ts) · Tag: `@au
 Registered users are created through the API. "No session" below means that the browser stays on the login page and has no `rolnopolToken` cookie.
 
 ### AUTH-01: registered user logs in and lands on their profile
-
-Also tagged `@smoke`.
 
 - **Steps:** Log in through the form with a valid email and password.
 - **Expected:**

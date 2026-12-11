@@ -9,54 +9,58 @@ import { buildField } from '@test-data/factories/farm.factory';
  */
 
 test.describe('Marketplace sale', { tag: '@marketplace' }, () => {
-  test('SALE-01: seller offers a field and another user buys it', async ({ createUser, openMarketplaceAs }) => {
-    const price = 120;
-    const buyerBalance = 500;
-    const seller = await createUser();
-    const buyer = await createUser({ balance: buyerBalance });
-    const field = (await seller.api.farm.createField(buildField())).data();
+  test(
+    'SALE-01: seller offers a field and another user buys it',
+    { tag: '@smoke' },
+    async ({ createUser, openMarketplaceAs }) => {
+      const price = 120;
+      const buyerBalance = 500;
+      const seller = await createUser();
+      const buyer = await createUser({ balance: buyerBalance });
+      const field = (await seller.api.farm.createField(buildField())).data();
 
-    const sellerMarketplace = await openMarketplaceAs(seller);
+      const sellerMarketplace = await openMarketplaceAs(seller);
 
-    await test.step('seller offers the field', async () => {
-      await sellerMarketplace.createFieldOffer(field, price);
-      await expect(sellerMarketplace.notification).toContainText('Offer created successfully');
-    });
+      await test.step('seller offers the field', async () => {
+        await sellerMarketplace.createFieldOffer(field, price);
+        await expect(sellerMarketplace.notification).toContainText('Offer created successfully');
+      });
 
-    const buyerMarketplace = await openMarketplaceAs(buyer);
+      const buyerMarketplace = await openMarketplaceAs(buyer);
 
-    await test.step('buyer finds the offer and buys it', async () => {
-      await buyerMarketplace.filterOffers(field.name);
-      const offer = buyerMarketplace.offer(field.name);
-      await expect(offer).toContainText(`${price} ROL`);
-      await expect(offer).toContainText(seller.displayedName);
+      await test.step('buyer finds the offer and buys it', async () => {
+        await buyerMarketplace.filterOffers(field.name);
+        const offer = buyerMarketplace.offer(field.name);
+        await expect(offer).toContainText(`${price} ROL`);
+        await expect(offer).toContainText(seller.displayedName);
 
-      await buyerMarketplace.buy(field.name);
+        await buyerMarketplace.buy(field.name);
 
-      await expect(buyerMarketplace.notification).toContainText('Purchase completed successfully');
-      await expect(buyerMarketplace.balance).toHaveText(`${buyerBalance - price} ROL`);
-      await expect(offer).toBeHidden();
-    });
+        await expect(buyerMarketplace.notification).toContainText('Purchase completed successfully');
+        await expect(buyerMarketplace.balance).toHaveText(`${buyerBalance - price} ROL`);
+        await expect(offer).toBeHidden();
+      });
 
-    await test.step('both users see the trade', async () => {
-      await buyerMarketplace.openTransactions();
-      await expect(buyerMarketplace.transactions).toContainText([`-${price} ROL`]);
+      await test.step('both users see the trade', async () => {
+        await buyerMarketplace.openTransactions();
+        await expect(buyerMarketplace.transactions).toContainText([`-${price} ROL`]);
 
-      await sellerMarketplace.goto();
-      await expect(sellerMarketplace.balance).toHaveText(`${price} ROL`);
-      await sellerMarketplace.openMyOffers();
-      await expect(sellerMarketplace.myOffer(field.name)).toContainText('(Sold)');
-      await sellerMarketplace.openTransactions();
-      await expect(sellerMarketplace.transactions).toContainText([`+${price} ROL`]);
-    });
+        await sellerMarketplace.goto();
+        await expect(sellerMarketplace.balance).toHaveText(`${price} ROL`);
+        await sellerMarketplace.openMyOffers();
+        await expect(sellerMarketplace.myOffer(field.name)).toContainText('(Sold)');
+        await sellerMarketplace.openTransactions();
+        await expect(sellerMarketplace.transactions).toContainText([`+${price} ROL`]);
+      });
 
-    await test.step('field and money changed hands', async () => {
-      expect(await fieldIdsOf(buyer)).toContain(field.id);
-      expect(await fieldIdsOf(seller)).not.toContain(field.id);
-      expect(await balanceOf(buyer)).toBe(buyerBalance - price);
-      expect(await balanceOf(seller)).toBe(price);
-    });
-  });
+      await test.step('field and money changed hands', async () => {
+        expect(await fieldIdsOf(buyer)).toContain(field.id);
+        expect(await fieldIdsOf(seller)).not.toContain(field.id);
+        expect(await balanceOf(buyer)).toBe(buyerBalance - price);
+        expect(await balanceOf(seller)).toBe(price);
+      });
+    },
+  );
 
   test('SALE-02: buyer without enough money sees why the purchase failed', async ({
     createUser,

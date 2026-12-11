@@ -6,7 +6,7 @@ import { expect, test } from '@fixtures/api.fixture';
  */
 
 test.describe('Finance contract', { tag: '@finance' }, () => {
-  test('FIN-01: account, statistics and history agree after a top-up', async ({ createUser }) => {
+  test('FIN-01: account, statistics and history agree after a top-up', { tag: '@smoke' }, async ({ createUser }) => {
     const amount = 100.5;
     const { api } = await createUser({ balance: amount });
 
