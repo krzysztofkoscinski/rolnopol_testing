@@ -4,7 +4,7 @@
 
 > 🚧 **Work in progress.** The framework and this README are under active development. The status of each part is in [Project status](#project-status).
 
-A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 12 API tests today. UI end-to-end tests, hybrid API + UI scenarios and frontend tests on mocked data are planned.
+A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 12 API tests and 8 UI tests today. Hybrid API + UI scenarios and frontend tests on mocked data are planned.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run tests the same version (**v1.126.0**).
 
@@ -18,8 +18,8 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | Smoke test (API healthcheck)                                               | ✅ Done        |
 | API layer: clients, zod contracts, Faker factories, fixtures               | ✅ Done        |
 | Scenario 4: marketplace rules (API)                                        | ✅ Done        |
-| Scenarios 1–2: login and farm setup (UI, Page Object Model)                | 🔜 Next        |
-| Scenario 3: marketplace sale between two users (API + UI)                  | 🔜 Planned     |
+| Scenarios 1–2: login and farm setup (UI, Page Object Model)                | ✅ Done        |
+| Scenario 3: marketplace sale between two users (API + UI)                  | 🔜 Next        |
 | Scenario 5: balance and transaction history (frontend on mocked data)      | 🔜 Planned     |
 | GitHub Actions CI with HTML report artifact                                | 🔜 Planned     |
 | [Documentation of bugs](docs/known-bugs.md) found in the app               | 🚧 In progress |
@@ -47,7 +47,7 @@ git clone https://github.com/krzysztofkoscinski/rolnopol_testing.git
 cd rolnopol_testing
 npm ci
 
-# 2. Install the browser for UI tests (optional for now: there are only API tests)
+# 2. Install the browser used by UI tests
 npx playwright install chromium        # on Linux CI: npx playwright install --with-deps chromium
 
 # 3. Create local config (defaults work out of the box)
@@ -66,21 +66,23 @@ npm run sut:down
 
 The app is served on `http://localhost:3000`. If that port is taken, set `SUT_PORT` and `BASE_URL` in `.env` to another port, for example `3100`.
 
+Start the app with `npm run sut:up`, not by hand. A container started without `SYNTHETIC_TOKEN` limits traffic to 100 requests per 30 seconds, and UI tests then fail with "Too many requests".
+
 ### npm scripts
 
-| Script                                     | What it does                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `npm test`                                 | Run all tests                                                                                   |
-| `npm run test:api`                         | API tests only (`api` project)                                                                  |
-| `npm run test:ui`                          | UI tests only (`chromium` project). Ends with "No tests found" until the first UI test is added |
-| `npm run test:smoke`                       | Tests tagged `@smoke`                                                                           |
-| `npm run test:headed`                      | Run with a visible browser (no effect on API tests)                                             |
-| `npm run test:ui-mode`                     | Open Playwright UI mode                                                                         |
-| `npm run report`                           | Open the last HTML report                                                                       |
-| `npm run sut:up` / `sut:down` / `sut:logs` | Start, stop or follow the logs of the app under test                                            |
-| `npm run lint` / `lint:fix`                | ESLint                                                                                          |
-| `npm run format` / `format:check`          | Prettier                                                                                        |
-| `npm run typecheck`                        | TypeScript type check                                                                           |
+| Script                                     | What it does                                         |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `npm test`                                 | Run all tests                                        |
+| `npm run test:api`                         | API tests only (`api` project)                       |
+| `npm run test:ui`                          | UI tests only (`chromium` project)                   |
+| `npm run test:smoke`                       | Tests tagged `@smoke`                                |
+| `npm run test:headed`                      | Run with a visible browser (no effect on API tests)  |
+| `npm run test:ui-mode`                     | Open Playwright UI mode                              |
+| `npm run report`                           | Open the last HTML report                            |
+| `npm run sut:up` / `sut:down` / `sut:logs` | Start, stop or follow the logs of the app under test |
+| `npm run lint` / `lint:fix`                | ESLint                                               |
+| `npm run format` / `format:check`          | Prettier                                             |
+| `npm run typecheck`                        | TypeScript type check                                |
 
 ## Configuration
 
@@ -102,8 +104,8 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 
 | Category       | Tool                                                  | Purpose in this repo                                                                                    | Status |
 | -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ |
-| Test runner    | Playwright Test                                       | API tests, fixtures, parallel workers, retries, tracing; UI and mocked-frontend tests are planned       | ✅     |
-| Language       | TypeScript (strict mode)                              | Type-safe API clients, fixtures and test data                                                           | ✅     |
+| Test runner    | Playwright Test                                       | UI and API tests, fixtures, parallel workers, retries, tracing; mocked-frontend tests are planned       | ✅     |
+| Language       | TypeScript (strict mode)                              | Type-safe Page Objects, API clients, fixtures and test data                                             | ✅     |
 | Runtime        | Node.js and npm                                       | Runs the tests; `package-lock.json` pins dependency versions                                            | ✅     |
 | App under test | Docker + Docker Compose                               | Starts Rolnopol from a pinned image tag                                                                 | ✅     |
 | Linting        | ESLint + typescript-eslint + eslint-plugin-playwright | Static analysis, including Playwright rules such as no missing `await` and no hard waits                | ✅     |
@@ -119,7 +121,7 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 
 - **Playwright Test, not Cypress.** One runner covers both UI and API tests. It has built-in parallel workers and can open several browser contexts in one test, which the planned two-user marketplace scenario needs. Its `page.route()` will handle network mocking.
 - **Docker, not a local clone of the app.** With a pinned image tag, everyone tests the same Rolnopol version with no extra setup.
-- **Custom fixtures, not `beforeEach` hooks.** API clients and test users are injected into tests, so each test declares only what it needs. Page Objects will work the same way.
+- **Custom fixtures, not `beforeEach` hooks.** Page Objects, API clients and test users are injected into tests, so each test declares only what it needs.
 - **zod for config and contracts.** One library checks both environment variables at startup and API responses in tests, with readable errors in both places.
 - **Faker, not static fixtures.** Each test creates its own data, so tests stay independent and can run in parallel against the shared JSON database.
 - **ESLint + Prettier + Husky.** Problems are caught before a commit, not in review, and code style is never up for discussion.
@@ -131,13 +133,13 @@ Precedence, highest first: real environment variables, `.env.<TEST_ENV>`, `.env`
 ├── src/
 │   ├── config/env.ts        # validated environment config
 │   ├── api/                 # API clients and zod schemas
-│   ├── pages/               # 🔜 Page Objects
+│   ├── pages/               # Page Objects and shared components
 │   ├── fixtures/            # custom Playwright fixtures
 │   ├── test-data/           # Faker factories and static test data
 │   └── mocks/               # 🔜 network mock payloads
 ├── tests/
 │   ├── api/                 # API tests (Playwright project: api)
-│   └── ui/                  # 🔜 UI, hybrid and mocked tests (project: chromium)
+│   └── ui/                  # UI tests; 🔜 hybrid and mocked tests (project: chromium)
 ├── docs/                    # test cases and known bugs
 ├── docker-compose.yml       # app under test, pinned version + healthcheck
 ├── playwright.config.ts     # projects, reporters, timeouts, shared headers
@@ -164,7 +166,7 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 > 🚧 **Projekt w budowie.** Framework i ten README są w trakcie tworzenia. Stan każdej części opisuje sekcja [Status projektu](#status-projektu).
 
-Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Obecnie zawiera 12 testów API. Testy UI end-to-end, scenariusze hybrydowe API + UI oraz testy frontendu na zamockowanych danych są zaplanowane.
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Obecnie zawiera 12 testów API i 8 testów UI. Scenariusze hybrydowe API + UI oraz testy frontendu na zamockowanych danych są zaplanowane.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie testuje tę samą wersję (**v1.126.0**).
 
@@ -178,8 +180,8 @@ Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celo
 | Test smoke (healthcheck API)                                                   | ✅ Gotowe      |
 | Warstwa API: klienty, kontrakty zod, fabryki Faker, fixtures                   | ✅ Gotowe      |
 | Scenariusz 4: reguły marketplace (API)                                         | ✅ Gotowe      |
-| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | 🔜 Następne    |
-| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | 🔜 Zaplanowane |
+| Scenariusze 1–2: logowanie i konfiguracja gospodarstwa (UI, Page Object Model) | ✅ Gotowe      |
+| Scenariusz 3: sprzedaż na marketplace między dwoma użytkownikami (API + UI)    | 🔜 Następny    |
 | Scenariusz 5: saldo i historia transakcji (frontend na mockach)                | 🔜 Zaplanowane |
 | CI w GitHub Actions z raportem HTML jako artefaktem                            | 🔜 Zaplanowane |
 | [Opis błędów](docs/known-bugs.md) znalezionych w aplikacji                     | 🚧 W trakcie   |
@@ -209,7 +211,7 @@ git clone https://github.com/krzysztofkoscinski/rolnopol_testing.git
 cd rolnopol_testing
 npm ci
 
-# 2. Zainstaluj przeglądarkę dla testów UI (na razie opcjonalne: są tylko testy API)
+# 2. Zainstaluj przeglądarkę dla testów UI
 npx playwright install chromium        # w CI na Linuksie: npx playwright install --with-deps chromium
 
 # 3. Utwórz lokalną konfigurację (domyślne wartości działają od razu)
@@ -228,21 +230,23 @@ npm run sut:down
 
 Aplikacja działa pod adresem `http://localhost:3000`. Jeśli port jest zajęty, ustaw w `.env` zmienne `SUT_PORT` i `BASE_URL` na inny port, np. `3100`.
 
+Uruchamiaj aplikację przez `npm run sut:up`, a nie ręcznie. Kontener uruchomiony bez `SYNTHETIC_TOKEN` ogranicza ruch do 100 zapytań na 30 sekund, a testy UI kończą się wtedy błędem „Too many requests”.
+
 ### Skrypty npm
 
-| Skrypt                                     | Co robi                                                                                                      |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `npm test`                                 | Uruchamia wszystkie testy                                                                                    |
-| `npm run test:api`                         | Tylko testy API (projekt `api`)                                                                              |
-| `npm run test:ui`                          | Tylko testy UI (projekt `chromium`). Do czasu dodania pierwszego testu UI kończy się błędem „No tests found” |
-| `npm run test:smoke`                       | Testy z tagiem `@smoke`                                                                                      |
-| `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką (bez wpływu na testy API)                                               |
-| `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                                                                                  |
-| `npm run report`                           | Otwiera ostatni raport HTML                                                                                  |
-| `npm run sut:up` / `sut:down` / `sut:logs` | Start, zatrzymanie lub podgląd logów testowanej aplikacji                                                    |
-| `npm run lint` / `lint:fix`                | ESLint                                                                                                       |
-| `npm run format` / `format:check`          | Prettier                                                                                                     |
-| `npm run typecheck`                        | Sprawdzenie typów TypeScript                                                                                 |
+| Skrypt                                     | Co robi                                                        |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `npm test`                                 | Uruchamia wszystkie testy                                      |
+| `npm run test:api`                         | Tylko testy API (projekt `api`)                                |
+| `npm run test:ui`                          | Tylko testy UI (projekt `chromium`)                            |
+| `npm run test:smoke`                       | Testy z tagiem `@smoke`                                        |
+| `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką (bez wpływu na testy API) |
+| `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                                    |
+| `npm run report`                           | Otwiera ostatni raport HTML                                    |
+| `npm run sut:up` / `sut:down` / `sut:logs` | Start, zatrzymanie lub podgląd logów testowanej aplikacji      |
+| `npm run lint` / `lint:fix`                | ESLint                                                         |
+| `npm run format` / `format:check`          | Prettier                                                       |
+| `npm run typecheck`                        | Sprawdzenie typów TypeScript                                   |
 
 ## Konfiguracja
 
@@ -264,8 +268,8 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 
 | Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                           | Status |
 | ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------ |
-| Test runner         | Playwright Test                                       | Testy API, fixtures, równoległe workery, ponowienia, trace; testy UI i frontendu na mockach są zaplanowane    | ✅     |
-| Język               | TypeScript (tryb strict)                              | Typowane klienty API, fixtures i dane testowe                                                                 | ✅     |
+| Test runner         | Playwright Test                                       | Testy UI i API, fixtures, równoległe workery, ponowienia, trace; testy frontendu na mockach są zaplanowane    | ✅     |
+| Język               | TypeScript (tryb strict)                              | Typowane Page Objects, klienty API, fixtures i dane testowe                                                   | ✅     |
 | Środowisko          | Node.js i npm                                         | Uruchamia testy; `package-lock.json` przypina wersje zależności                                               | ✅     |
 | Testowana aplikacja | Docker + Docker Compose                               | Uruchamia Rolnopol z przypiętego tagu obrazu                                                                  | ✅     |
 | Linting             | ESLint + typescript-eslint + eslint-plugin-playwright | Analiza statyczna, w tym reguły Playwrighta, np. brak pominiętego `await` i sztywnych czekań                  | ✅     |
@@ -281,7 +285,7 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 
 - **Playwright Test, a nie Cypress.** Jeden runner obsługuje testy UI i API. Ma wbudowane równoległe workery i pozwala otworzyć kilka kontekstów przeglądarki w jednym teście, czego wymaga zaplanowany scenariusz marketplace z dwoma użytkownikami. Mockowanie sieci zapewni `page.route()`.
 - **Docker, a nie lokalna kopia aplikacji.** Dzięki przypiętemu tagowi obrazu wszyscy testują tę samą wersję Rolnopol bez dodatkowej konfiguracji.
-- **Własne fixtures, a nie hooki `beforeEach`.** Klienty API i użytkownicy testowi są wstrzykiwani do testów, więc każdy test deklaruje tylko to, czego potrzebuje. Tak samo będą działać Page Objects.
+- **Własne fixtures, a nie hooki `beforeEach`.** Page Objects, klienty API i użytkownicy testowi są wstrzykiwani do testów, więc każdy test deklaruje tylko to, czego potrzebuje.
 - **zod do konfiguracji i kontraktów.** Jedna biblioteka sprawdza zmienne środowiskowe przy starcie i odpowiedzi API w testach, w obu miejscach z czytelnymi błędami.
 - **Faker, a nie statyczne dane.** Każdy test tworzy własne dane, więc testy są niezależne i mogą działać równolegle na współdzielonej bazie JSON.
 - **ESLint + Prettier + Husky.** Problemy wychodzą przed commitem, a nie na review, a styl kodu nigdy nie jest tematem dyskusji.
@@ -293,13 +297,13 @@ Kolejność ważności, od najwyższej: prawdziwe zmienne środowiskowe, `.env.<
 ├── src/
 │   ├── config/env.ts        # sprawdzana konfiguracja środowiska
 │   ├── api/                 # klienty API i schematy zod
-│   ├── pages/               # 🔜 Page Objects
+│   ├── pages/               # Page Objects i wspólne komponenty
 │   ├── fixtures/            # własne fixtures Playwrighta
 │   ├── test-data/           # fabryki Faker i statyczne dane testowe
 │   └── mocks/               # 🔜 payloady do mockowania sieci
 ├── tests/
 │   ├── api/                 # testy API (projekt Playwrighta: api)
-│   └── ui/                  # 🔜 testy UI, hybrydowe i na mockach (projekt: chromium)
+│   └── ui/                  # testy UI; 🔜 hybrydowe i na mockach (projekt: chromium)
 ├── docs/                    # przypadki testowe i znane błędy
 ├── docker-compose.yml       # testowana aplikacja, przypięta wersja + healthcheck
 ├── playwright.config.ts     # projekty, reportery, timeouty, wspólne nagłówki

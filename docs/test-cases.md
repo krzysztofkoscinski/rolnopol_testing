@@ -1,8 +1,8 @@
 # Test cases
 
-Test cases automated so far against Rolnopol **v1.126.0**: 12 in total, all at API level (Playwright project `api`). Scenarios still to come are listed in the [project status](../README.md#project-status).
+Test cases automated so far against Rolnopol **v1.126.0**: 20 in total, 12 at API level (Playwright project `api`) and 8 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
 
-Expected results come from the app's documentation (`/docs.html`, section "Asset–Finance–Marketplace Flow"). Every test title in the code starts with the ID used here, so any case can be run on its own:
+Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 
 ```bash
 npx playwright test -g "MKT-04"
@@ -10,20 +10,28 @@ npx playwright test -g "MKT-04"
 
 ## Overview
 
-| ID     | Title                                                                          | Area               | Expected outcome |
-| ------ | ------------------------------------------------------------------------------ | ------------------ | ---------------- |
-| HC-01  | app under test is up and reports the pinned version                            | Healthcheck        | Pass             |
-| MKT-01 | buyer with 0 ROL cannot buy an offer for 100 ROL                               | No overdraft       | Pass             |
-| MKT-02 | buyer with 99.99 ROL cannot buy an offer for 100 ROL                           | No overdraft       | Pass             |
-| MKT-03 | buyer with exactly the offer price can buy it                                  | No overdraft       | Pass             |
-| MKT-04 | seller cannot buy their own offer                                              | Offer availability | Pass             |
-| MKT-05 | a sold offer cannot be bought again                                            | Offer availability | Pass             |
-| MKT-06 | a cancelled offer cannot be bought                                             | Offer availability | Pass             |
-| MKT-07 | the same item cannot be offered twice                                          | Offer availability | Pass             |
-| MKT-08 | a user cannot offer someone else's item                                        | Offer availability | Pass             |
-| MKT-09 | animal placed on a field cannot change owner through the marketplace           | Assigned assets    | Pass             |
-| MKT-10 | field with animals on it cannot change owner through the marketplace           | Assigned assets    | Pass             |
-| MKT-11 | field with a staff member assigned cannot change owner through the marketplace | Assigned assets    | Known bug        |
+| ID      | Title                                                                          | Area               | Expected outcome |
+| ------- | ------------------------------------------------------------------------------ | ------------------ | ---------------- |
+| HC-01   | app under test is up and reports the pinned version                            | Healthcheck        | Pass             |
+| AUTH-01 | registered user logs in and lands on their profile                             | Login and session  | Pass             |
+| AUTH-02 | wrong password is rejected                                                     | Login and session  | Pass             |
+| AUTH-03 | unregistered email gets the same error as a wrong password                     | Login and session  | Pass             |
+| AUTH-04 | malformed email is rejected by the form                                        | Login and session  | Pass             |
+| AUTH-05 | profile requires a login                                                       | Login and session  | Pass             |
+| AUTH-06 | logout ends the session                                                        | Login and session  | Pass             |
+| FARM-01 | new user sets up a farm and sees it in the overview                            | Farm setup         | Pass             |
+| FARM-02 | overview lists all resources and sums them up                                  | Farm setup         | Pass             |
+| MKT-01  | buyer with 0 ROL cannot buy an offer for 100 ROL                               | No overdraft       | Pass             |
+| MKT-02  | buyer with 99.99 ROL cannot buy an offer for 100 ROL                           | No overdraft       | Pass             |
+| MKT-03  | buyer with exactly the offer price can buy it                                  | No overdraft       | Pass             |
+| MKT-04  | seller cannot buy their own offer                                              | Offer availability | Pass             |
+| MKT-05  | a sold offer cannot be bought again                                            | Offer availability | Pass             |
+| MKT-06  | a cancelled offer cannot be bought                                             | Offer availability | Pass             |
+| MKT-07  | the same item cannot be offered twice                                          | Offer availability | Pass             |
+| MKT-08  | a user cannot offer someone else's item                                        | Offer availability | Pass             |
+| MKT-09  | animal placed on a field cannot change owner through the marketplace           | Assigned assets    | Pass             |
+| MKT-10  | field with animals on it cannot change owner through the marketplace           | Assigned assets    | Pass             |
+| MKT-11  | field with a staff member assigned cannot change owner through the marketplace | Assigned assets    | Known bug        |
 
 **Known bug** means the app breaks the documented rule. The test still asserts the documented behavior and is marked `test.fail()`, so the run stays green until the app is fixed, and then the test reports that the marker should be removed. Bugs are described in [Known bugs](known-bugs.md).
 
@@ -36,9 +44,72 @@ Source: [`tests/api/healthcheck.api.spec.ts`](../tests/api/healthcheck.api.spec.
 - **Steps:** Send `GET /healthcheck`.
 - **Expected:** The call succeeds, the status is `healthy` and the version is `1.126.0`.
 
+## Login and session (scenario 1)
+
+Source: [`tests/ui/login.ui.spec.ts`](../tests/ui/login.ui.spec.ts) · Tag: `@auth` · Documentation: "Registration & Login"
+
+Registered users are created through the API. "No session" below means that the browser stays on the login page and has no `rolnopolToken` cookie.
+
+### AUTH-01: registered user logs in and lands on their profile
+
+Also tagged `@smoke`.
+
+- **Steps:** Log in through the form with a valid email and password.
+- **Expected:**
+  - The browser is redirected to `/profile.html`.
+  - The profile shows the user's display name and email, and the header welcomes them by name.
+  - The `rolnopolToken` cookie is set.
+
+### AUTH-02, AUTH-03, AUTH-04: rejected logins
+
+| ID      | Input                             | Expected error                       |
+| ------- | --------------------------------- | ------------------------------------ |
+| AUTH-02 | Registered email, wrong password  | "Invalid credentials"                |
+| AUTH-03 | Email that is not registered      | "Invalid credentials"                |
+| AUTH-04 | Text that is not an email address | "Please enter a valid email address" |
+
+- **Steps:** Submit the login form with the given input.
+- **Expected:** The error is shown and there is no session. AUTH-02 and AUTH-03 get the same error, so the form does not reveal which emails are registered.
+
+### AUTH-05: profile requires a login
+
+- **Steps:** Open `/profile.html` without logging in.
+- **Expected:** The browser is redirected to the login page.
+
+### AUTH-06: logout ends the session
+
+- **Preconditions:** The user is logged in with an API session.
+- **Steps:** Click logout in the header, then open the profile again.
+- **Expected:**
+  - The `rolnopolToken` cookie is gone.
+  - The API rejects the old token with HTTP 403.
+  - The profile redirects to the login page.
+
+## Farm setup (scenario 2)
+
+Source: [`tests/ui/farm-setup.ui.spec.ts`](../tests/ui/farm-setup.ui.spec.ts) · Tag: `@farm` · Documentation: "Register and Set Up Farm"
+
+Each test starts with a new user, logged in with an API session and without any resources.
+
+### FARM-01: new user sets up a farm and sees it in the overview
+
+- **Steps:**
+  1. Add a field, a staff member and animals placed on that field.
+  2. On the "Assign" tab, assign the staff member to the field.
+  3. Open the farm overview again.
+- **Expected:**
+  - Each resource appears in its list as soon as it is added.
+  - In the overview, the field shows its animals and staff member, and both of them show the field.
+
+### FARM-02: overview lists all resources and sums them up
+
+- **Preconditions:** Created through the API: two fields (10.5 ha and 4 ha), one staff member, 5 cows and 7 goats.
+- **Steps:** Open the farm overview.
+- **Expected:** All resources are listed. The totals show 2 fields, 1 staff member, 12 animals and 14.5 ha.
+
 ## Marketplace rules (scenario 4)
 
-Source: [`tests/api/marketplace-rules.api.spec.ts`](../tests/api/marketplace-rules.api.spec.ts) · Tag: `@marketplace`
+Source: [`tests/api/marketplace-rules.api.spec.ts`](../tests/api/marketplace-rules.api.spec.ts) · Tag: `@marketplace` · Documentation: "Asset–Finance–Marketplace Flow"
 
 Each test registers its own seller and buyer. New users start with 0 ROL; any other balance is added with a test-card top-up. Unless stated otherwise, the item for sale is a newly created field with nothing assigned to it.
 

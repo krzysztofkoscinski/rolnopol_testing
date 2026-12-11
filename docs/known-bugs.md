@@ -10,6 +10,7 @@ Places where Rolnopol **v1.126.0** deviates from its own documentation (`/docs.h
 | BUG-02 | The user profile has no account creation date       | Profile     | Medium   | –                                                                               |
 | BUG-03 | Transfer errors name the wrong problem              | Finance     | Low      | –                                                                               |
 | BUG-04 | Creating an offer puts the status code in `message` | Marketplace | Low      | –                                                                               |
+| BUG-05 | The documented logout address does not exist        | Login       | Low      | –                                                                               |
 
 Severity: **High** breaks a business rule, **Medium** loses information the user should see, **Low** is misleading but has no effect on data.
 
@@ -45,8 +46,26 @@ Severity: **High** breaks a business rule, **Medium** loses information the user
 - **Expected:** HTTP 201, which the specification describes as "Offer created successfully".
 - **Actual:** HTTP 200, with the number `201` in the top-level `message` field of the body.
 
+## BUG-05: The documented logout address does not exist
+
+- **Steps:** Log in and call `POST /api/logout` with the token.
+- **Expected:** The session ends. This is the address given in `/docs.html`, section "Registration & Login".
+- **Actual:** HTTP 404. Logout works at `POST /api/v1/logout`.
+
+## Other observations
+
+Behavior that looks wrong but that the documentation does not cover, so it is not counted as a bug.
+
+### OBS-01: Farm pages open without a login
+
+- **Steps:** Without logging in, open `/staff-fields-main.html` or `/staff-fields-assign.html`.
+- **Observed:** The page opens and looks like an empty farm ("No fields found."), with the "Add" buttons available. `/profile.html`, `/financial.html` and `/marketplace.html` redirect to the login page instead.
+- **Impact:** No data is exposed, because the API answers with HTTP 401. A user whose session has ended may think that their farm data is gone.
+
 ## Adding a bug
 
 1. Reproduce it on the pinned app version with a fresh test account.
 2. Add a row to the overview and a section with the next free ID, steps, expected and actual results. Name the source of the expected result.
 3. If a test covers it, assert the documented behavior, mark the test with `test.fail()` and start the description with the bug ID.
+
+If the documentation does not say what should happen, add the finding to [Other observations](#other-observations) with the next free `OBS` ID.
