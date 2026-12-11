@@ -1,6 +1,6 @@
 # Test cases
 
-Test cases automated so far against Rolnopol **v1.126.0**: 22 in total, 12 at API level (Playwright project `api`) and 10 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
+Test cases automated so far against Rolnopol **v1.126.0**: 30 in total, 13 at API level (Playwright project `api`) and 17 in the browser (project `chromium`). Scenarios still to come are listed in the [project status](../README.md#project-status).
 
 Expected results come from the app's documentation (`/docs.html`). Every test title in the code starts with the ID used here, so any case can be run on its own:
 
@@ -10,30 +10,38 @@ npx playwright test -g "MKT-04"
 
 ## Overview
 
-| ID      | Level    | Title                                                                          | Area               | Expected outcome |
-| ------- | -------- | ------------------------------------------------------------------------------ | ------------------ | ---------------- |
-| HC-01   | API      | app under test is up and reports the pinned version                            | Healthcheck        | Pass             |
-| AUTH-01 | UI       | registered user logs in and lands on their profile                             | Login and session  | Pass             |
-| AUTH-02 | UI       | wrong password is rejected                                                     | Login and session  | Pass             |
-| AUTH-03 | UI       | unregistered email gets the same error as a wrong password                     | Login and session  | Pass             |
-| AUTH-04 | UI       | malformed email is rejected by the form                                        | Login and session  | Pass             |
-| AUTH-05 | UI       | profile requires a login                                                       | Login and session  | Pass             |
-| AUTH-06 | UI       | logout ends the session                                                        | Login and session  | Pass             |
-| FARM-01 | UI       | new user sets up a farm and sees it in the overview                            | Farm setup         | Pass             |
-| FARM-02 | UI       | overview lists all resources and sums them up                                  | Farm setup         | Pass             |
-| SALE-01 | UI + API | seller offers a field and another user buys it                                 | Marketplace sale   | Pass             |
-| SALE-02 | UI + API | buyer without enough money sees why the purchase failed                        | Marketplace sale   | Pass             |
-| MKT-01  | API      | buyer with 0 ROL cannot buy an offer for 100 ROL                               | No overdraft       | Pass             |
-| MKT-02  | API      | buyer with 99.99 ROL cannot buy an offer for 100 ROL                           | No overdraft       | Pass             |
-| MKT-03  | API      | buyer with exactly the offer price can buy it                                  | No overdraft       | Pass             |
-| MKT-04  | API      | seller cannot buy their own offer                                              | Offer availability | Pass             |
-| MKT-05  | API      | a sold offer cannot be bought again                                            | Offer availability | Pass             |
-| MKT-06  | API      | a cancelled offer cannot be bought                                             | Offer availability | Pass             |
-| MKT-07  | API      | the same item cannot be offered twice                                          | Offer availability | Pass             |
-| MKT-08  | API      | a user cannot offer someone else's item                                        | Offer availability | Pass             |
-| MKT-09  | API      | animal placed on a field cannot change owner through the marketplace           | Assigned assets    | Pass             |
-| MKT-10  | API      | field with animals on it cannot change owner through the marketplace           | Assigned assets    | Pass             |
-| MKT-11  | API      | field with a staff member assigned cannot change owner through the marketplace | Assigned assets    | Known bug        |
+| ID      | Level          | Title                                                                          | Area                | Expected outcome |
+| ------- | -------------- | ------------------------------------------------------------------------------ | ------------------- | ---------------- |
+| HC-01   | API            | app under test is up and reports the pinned version                            | Healthcheck         | Pass             |
+| AUTH-01 | UI             | registered user logs in and lands on their profile                             | Login and session   | Pass             |
+| AUTH-02 | UI             | wrong password is rejected                                                     | Login and session   | Pass             |
+| AUTH-03 | UI             | unregistered email gets the same error as a wrong password                     | Login and session   | Pass             |
+| AUTH-04 | UI             | malformed email is rejected by the form                                        | Login and session   | Pass             |
+| AUTH-05 | UI             | profile requires a login                                                       | Login and session   | Pass             |
+| AUTH-06 | UI             | logout ends the session                                                        | Login and session   | Pass             |
+| FARM-01 | UI             | new user sets up a farm and sees it in the overview                            | Farm setup          | Pass             |
+| FARM-02 | UI             | overview lists all resources and sums them up                                  | Farm setup          | Pass             |
+| SALE-01 | UI + API       | seller offers a field and another user buys it                                 | Marketplace sale    | Pass             |
+| SALE-02 | UI + API       | buyer without enough money sees why the purchase failed                        | Marketplace sale    | Pass             |
+| FIN-01  | API            | account, statistics and history agree after a top-up                           | Finance contract    | Pass             |
+| FIN-02  | UI, mocked API | balance, statistics and history are shown                                      | Balance and history | Pass             |
+| FIN-03  | UI, mocked API | new account shows a zero balance and an empty history                          | Balance and history | Pass             |
+| FIN-04  | UI, mocked API | long history is split into pages                                               | Balance and history | Pass             |
+| FIN-05  | UI, mocked API | history error is reported and leaves the balance visible                       | Balance and history | Pass             |
+| FIN-06  | UI, mocked API | account error is reported and leaves the history visible                       | Balance and history | Pass             |
+| FIN-07  | UI, mocked API | amount typed with a decimal comma is sent in full                              | Balance and history | Known bug        |
+| FIN-08  | UI, mocked API | amount typed with a decimal dot is sent in full                                | Balance and history | Pass             |
+| MKT-01  | API            | buyer with 0 ROL cannot buy an offer for 100 ROL                               | No overdraft        | Pass             |
+| MKT-02  | API            | buyer with 99.99 ROL cannot buy an offer for 100 ROL                           | No overdraft        | Pass             |
+| MKT-03  | API            | buyer with exactly the offer price can buy it                                  | No overdraft        | Pass             |
+| MKT-04  | API            | seller cannot buy their own offer                                              | Offer availability  | Pass             |
+| MKT-05  | API            | a sold offer cannot be bought again                                            | Offer availability  | Pass             |
+| MKT-06  | API            | a cancelled offer cannot be bought                                             | Offer availability  | Pass             |
+| MKT-07  | API            | the same item cannot be offered twice                                          | Offer availability  | Pass             |
+| MKT-08  | API            | a user cannot offer someone else's item                                        | Offer availability  | Pass             |
+| MKT-09  | API            | animal placed on a field cannot change owner through the marketplace           | Assigned assets     | Pass             |
+| MKT-10  | API            | field with animals on it cannot change owner through the marketplace           | Assigned assets     | Pass             |
+| MKT-11  | API            | field with a staff member assigned cannot change owner through the marketplace | Assigned assets     | Known bug        |
 
 **Known bug** means the app breaks the documented rule. The test still asserts the documented behavior and is marked `test.fail()`, so the run stays green until the app is fixed, and then the test reports that the marker should be removed. Bugs are described in [Known bugs](known-bugs.md).
 
@@ -135,6 +143,64 @@ The same rule as MKT-01, checked from the user's side.
 - **Preconditions:** The buyer has 50 ROL. A field is offered for 120 ROL.
 - **Steps:** The buyer tries to buy the field and confirms the purchase.
 - **Expected:** An "insufficient funds" error is shown. The buyer still has 50 ROL, and the offer stays on the list and `active`.
+
+## Balance and transaction history (scenario 5)
+
+Source: [`tests/ui/finance.mocked.ui.spec.ts`](../tests/ui/finance.mocked.ui.spec.ts), [`tests/api/finance-contract.api.spec.ts`](../tests/api/finance-contract.api.spec.ts) · Tag: `@finance` · Documentation: "Financial Operations"
+
+FIN-02 to FIN-08 replace the API with mocks, so they check only how the finance page presents what it receives. This makes it possible to test long histories and server errors, which are slow or impossible to get from the real server. The documentation gives no wording or number format for this page, so the tests follow what the app shows.
+
+### FIN-01: account, statistics and history agree after a top-up
+
+Runs against the real API. It checks the contracts that the mocks are built on, so it fails when the mocks are out of date.
+
+- **Preconditions:** A new user tops up 100.50 ROL.
+- **Steps:** Get the account, the statistics and the transaction history.
+- **Expected:** All three match their contracts and show the same balance, income and single transaction.
+
+### FIN-02: balance, statistics and history are shown
+
+- **Mocked data:** An income of 13,000 ROL followed by an expense of 654.40 ROL.
+- **Steps:** Open the finance page.
+- **Expected:**
+  - The balance is 12 345,60 ROL, and the statistics show the income, expenses, net amount and number of transactions.
+  - The history lists the newest transaction first, each with its date, type, category, description, signed amount and balance.
+
+### FIN-03: new account shows a zero balance and an empty history
+
+- **Mocked data:** No transactions.
+- **Steps:** Open the finance page.
+- **Expected:** The balance is 0,00 ROL, the history says "No transactions found" and there are no page buttons.
+
+### FIN-04: long history is split into pages
+
+- **Mocked data:** 45 transactions.
+- **Steps:** Open the finance page and go to the last page with "Next".
+- **Expected:** The pages hold 20, 20 and 5 transactions, with no gaps between them. "Previous" is disabled on the first page and "Next" on the last.
+
+### FIN-05, FIN-06: one failing request does not hide the rest
+
+| ID     | Request answered with HTTP 500 | Expected error                | Still visible |
+| ------ | ------------------------------ | ----------------------------- | ------------- |
+| FIN-05 | Transaction history            | "Failed to load transactions" | Balance       |
+| FIN-06 | Account                        | "Failed to load account"      | History       |
+
+- **Steps:** Open the finance page.
+- **Expected:** The error is shown, and the data that did load stays visible.
+
+### FIN-07, FIN-08: amount typed with a decimal separator is sent in full
+
+One parameterized test:
+
+| ID     | Typed amount | Outcome in v1.126.0 |
+| ------ | ------------ | ------------------- |
+| FIN-07 | 10,55        | **Known bug**       |
+| FIN-08 | 10.55        | Pass                |
+
+- **Steps:** Fill in the "Add New Transaction" form with an income and press Enter in the amount field.
+- **Expected:** The form reports success and sends 10.55 to the API.
+
+**Known bug (FIN-07):** the form sends 10 and still reports success. See [BUG-06](known-bugs.md#bug-06-an-amount-typed-with-a-decimal-comma-can-lose-its-decimals).
 
 ## Marketplace rules (scenario 4)
 
