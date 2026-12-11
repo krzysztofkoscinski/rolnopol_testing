@@ -62,6 +62,12 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 - **Observed:** The page opens and looks like an empty farm ("No fields found."), with the "Add" buttons available. `/profile.html`, `/financial.html` and `/marketplace.html` redirect to the login page instead.
 - **Impact:** No data is exposed, because the API answers with HTTP 401. A user whose session has ended may think that their farm data is gone.
 
+### OBS-02: Buyers see an item number instead of the field's name
+
+- **Steps:** Open another user's field offer on `/marketplace.html` and click "Buy Now". After the purchase, open "Transaction History".
+- **Observed:** The offer's title, the purchase confirmation and the history entry say, for example, "field #56". The offer card shows the real name only in its details.
+- **Impact:** The buyer confirms the purchase without seeing the name of the field.
+
 ## Adding a bug
 
 1. Reproduce it on the pinned app version with a fresh test account.

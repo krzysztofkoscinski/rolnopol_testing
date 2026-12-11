@@ -28,6 +28,7 @@
       "@fixtures/*": ["./src/fixtures/*"],
       "@mocks/*": ["./src/mocks/*"],
       "@pages/*": ["./src/pages/*"],
+      "@steps/*": ["./src/steps/*"],
       "@test-data/*": ["./src/test-data/*"]
     }
   },
