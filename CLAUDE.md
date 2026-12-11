@@ -32,7 +32,7 @@ Claude reads this file at the start of every session and follows it.
 
 - **The documentation is the oracle.** Expected behavior comes from `/docs.html` (`GET /api/v1/documentation`) and Swagger (`/schema/openapi.v1.json`). Before writing assertions, Claude checks how the app actually behaves.
 - **Known bugs are not hidden.** When the app deviates from the documentation, the test asserts the documented behavior and is marked `test.fail()` with a short description. The bug is also listed in `docs/known-bugs.md`, and the `test.fail()` description starts with its ID. Assertions are never weakened just to get a green run.
-- **Every test is isolated.** Each test creates its own data through the API (Faker factories, fresh users). Demo accounts (`demo@example.com`, `test@example.com`, `john.doe@example.com`, `emptyuser@rolnopol.demo.pl`) are never modified. Tests must pass with `--workers=4` and when run again.
+- **Every test is isolated.** Each test creates its own data through the API (Faker factories, fresh users). Demo accounts (`demo@example.com`, `test@example.com`, `john.doe@example.com`, `emptyuser@rolnopol.demo.pl`) are never modified. The only exception is FARM-04, which uses the `demoFarmer` fixture; the fixture restores the changed fields. Tests must pass with `--workers=4` and when run again.
 - **UI tests:** web-first assertions, no hard waits, no `force`. Locators prefer role, label and test id over CSS.
 - **Architecture:** API clients and zod contracts in `src/api`, Page Objects in `src/pages`, fixtures in `src/fixtures`, API steps shared by tests in `src/steps` (no assertions), factories and test data in `src/test-data`, network mocks in `src/mocks`. Imports use the path aliases from `tsconfig.json` (`@api/*`, `@pages/*`, …).
 - **Configuration** comes only from `src/config/env.ts` (dotenv + zod). No secrets in the repository. Only `.env.example` is committed.
@@ -45,7 +45,7 @@ Claude reads this file at the start of every session and follows it.
 
 ## App behavior to keep in mind
 
-- Auth: `POST /api/v1/login` returns `data.token`. Send it in the `token` header (or as `Authorization: Bearer`).
+- Auth: `POST /api/v1/login` returns `data.token`. A new login ends the previous session of the same user. Send it in the `token` header (or as `Authorization: Bearer`).
 - General API rate limit: 100 requests per 30 s. Traffic that carries `X-Synthetic-Token` matching the server's `SYNTHETIC_TOKEN` skips the limit; the Playwright config sends the token automatically.
 - Some endpoints are slow on the server side: register ~3 s, top-up ~2 s, purchase and transfer ~4–6 s. The server handles top-ups and purchases one by one, so parallel ones wait in a queue. Timeouts are sized for this. Other calls take a few milliseconds.
 - Account top-up: `POST /financial/transactions` with `type: income` plus `cardNumber` and `cvv`.

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 15 API tests and 18 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
+A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 15 API tests and 19 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run, local or CI, tests the same version (**v1.126.0**).
 
@@ -17,6 +17,7 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | 3. Marketplace sale                | Hybrid: users and money through the API, the trade between two users in the browser            | SALE-01–SALE-02 |
 | 4. Marketplace rules               | API, data-driven: no overdraft, offer availability, simultaneous purchases, assigned assets    | MKT-01–MKT-13   |
 | 5. Balance and transaction history | Frontend on mocked data, plus an API test that checks the mocks' contract against the real app | FIN-01–FIN-08   |
+| 6. Returning farmer                | UI, with an existing demo account: search in a long list, editing a field                      | FARM-04         |
 
 HC-01 also checks that the app is up and runs the pinned version.
 
@@ -241,7 +242,7 @@ A new browser is one more project in `playwright.config.ts`. A new environment n
 ## Assumptions
 
 - **The app's documentation is the oracle.** Expected results come from `/docs.html` and the API specification. When the app behaves differently, the test keeps the documented expectation and the difference goes to [known bugs](docs/known-bugs.md).
-- **Each test creates its own users and data** through the API. The app's demo accounts are never changed, so tests can run in parallel and repeatedly on the same instance.
+- **Tests create their own users and data** through the API, so tests can run in parallel and repeatedly on the same instance. The only exception is FARM-04, which edits a field of a demo account and restores it afterwards. It must not run several times at once, for example with `--repeat-each` on many workers.
 - **The app is a disposable local container.** Tests do not clean up after themselves. Its data is kept inside the container, so `npm run sut:down` removes it.
 - **Test traffic skips the general rate limit** by sending a shared token, a mechanism that the app provides for monitoring. Without it, parallel runs would exceed 100 requests per 30 seconds.
 - **UI tests use only the app itself.** Requests to other hosts, such as the icon font's CDN, are blocked, so a slow third party cannot break a run.

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 15 testów API i 18 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 15 testów API i 19 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
 
@@ -17,6 +17,7 @@ Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celo
 | 3. Sprzedaż na marketplace     | Test hybrydowy: użytkownicy i pieniądze przez API, transakcja dwóch użytkowników w przeglądarce  | SALE-01–SALE-02 |
 | 4. Reguły marketplace          | API, testy parametryzowane: brak debetu, dostępność ofert, jednoczesne zakupy, przypisane zasoby | MKT-01–MKT-13   |
 | 5. Saldo i historia transakcji | Frontend na mockach oraz test API, który sprawdza kontrakt mocków na prawdziwej aplikacji        | FIN-01–FIN-08   |
+| 6. Powracający rolnik          | UI, na istniejącym koncie demo: wyszukiwanie na długiej liście, edycja pola                      | FARM-04         |
 
 Dodatkowo HC-01 sprawdza, czy aplikacja działa i ma przypiętą wersję.
 
@@ -241,7 +242,7 @@ Nowa przeglądarka to kolejny projekt w `playwright.config.ts`. Nowe środowisko
 ## Założenia
 
 - **Wyrocznią jest dokumentacja aplikacji.** Oczekiwane wyniki pochodzą z `/docs.html` i specyfikacji API. Gdy aplikacja działa inaczej, test zachowuje oczekiwanie z dokumentacji, a różnica trafia do [znanych błędów](docs/known-bugs.md).
-- **Każdy test tworzy własnych użytkowników i dane** przez API. Konta demo aplikacji nigdy nie są zmieniane, więc testy można uruchamiać równolegle i wielokrotnie na tej samej instancji.
+- **Testy tworzą własnych użytkowników i dane** przez API, więc można je uruchamiać równolegle i wielokrotnie na tej samej instancji. Jedyny wyjątek to FARM-04, który edytuje pole konta demo, a potem przywraca jego wartości. Nie może działać w kilku kopiach naraz, np. z `--repeat-each` na wielu workerach.
 - **Aplikacja działa w lokalnym, jednorazowym kontenerze.** Testy nie sprzątają po sobie. Dane są przechowywane w kontenerze, więc usuwa je `npm run sut:down`.
 - **Ruch testowy omija ogólny limit zapytań** dzięki wspólnemu tokenowi. To mechanizm, który aplikacja udostępnia na potrzeby monitoringu. Bez niego równoległe testy przekraczałyby 100 zapytań na 30 sekund.
 - **Testy UI korzystają tylko z samej aplikacji.** Zapytania do innych hostów, np. do CDN z ikonami, są blokowane, więc wolny zewnętrzny serwis nie zepsuje przebiegu.
