@@ -36,8 +36,25 @@ function sessionCookies(user: BrowserUser) {
   return Object.entries(cookies).map(([name, value]) => ({ name, value, url: env.BASE_URL }));
 }
 
+/**
+ * Blocks requests to other hosts. The app loads its icons from a CDN, and a slow CDN
+ * delays the page load enough to time out tests that have nothing to do with it.
+ */
+async function blockExternalRequests(context: BrowserContext): Promise<void> {
+  const appOrigin = new URL(env.BASE_URL).origin;
+  await context.route(
+    (url) => url.origin !== appOrigin,
+    (route) => route.abort(),
+  );
+}
+
 /** API fixtures extended with Page Objects and a quick browser login. */
 export const test = apiTest.extend<UiFixtures>({
+  context: async ({ context }, use) => {
+    await blockExternalRequests(context);
+    await use(context);
+  },
+
   header: async ({ page }, use) => {
     await use(new HeaderComponent(page));
   },
@@ -74,6 +91,7 @@ export const test = apiTest.extend<UiFixtures>({
     await use(async (user) => {
       const context = await browser.newContext();
       contexts.push(context);
+      await blockExternalRequests(context);
       await context.addCookies(sessionCookies(user));
       const marketplace = new MarketplacePage(await context.newPage());
       await marketplace.goto();
