@@ -124,6 +124,37 @@ test.describe('Marketplace rules', { tag: '@marketplace' }, () => {
     });
   });
 
+  // Either purchase may win, so these tests check the overall outcome, not which request succeeds
+  test.describe('Simultaneous purchases', () => {
+    test('MKT-12: money for one offer buys only one of two offers', async ({ createUser }) => {
+      const price = 100;
+      const sellers = await Promise.all([createUser(), createUser()]);
+      const buyer = await createUser({ balance: price });
+      const offers = await Promise.all(sellers.map((seller) => offerFieldForSale(seller, price)));
+
+      const purchases = await Promise.all(offers.map(({ offer }) => buyer.api.marketplace.buy(offer.id)));
+
+      expect(purchases.map(({ status }) => status).sort()).toEqual([200, 400]);
+      expect(await balanceOf(buyer)).toBe(0);
+      expect(await fieldIdsOf(buyer)).toHaveLength(1);
+      expect((await Promise.all(sellers.map(balanceOf))).sort()).toEqual([0, price]);
+    });
+
+    test('MKT-13: one offer is sold to only one of two buyers', async ({ createUser }) => {
+      const price = 100;
+      const seller = await createUser();
+      const buyers = await Promise.all([createUser({ balance: price }), createUser({ balance: price })]);
+      const { field, offer } = await offerFieldForSale(seller, price);
+
+      const purchases = await Promise.all(buyers.map((buyer) => buyer.api.marketplace.buy(offer.id)));
+
+      expect(purchases.map(({ status }) => status).sort()).toEqual([200, 404]);
+      expect((await Promise.all(buyers.map(balanceOf))).sort()).toEqual([0, price]);
+      expect((await Promise.all(buyers.map(fieldIdsOf))).flat()).toEqual([field.id]);
+      expect(await balanceOf(seller)).toBe(price);
+    });
+  });
+
   test.describe('Assigned assets cannot be sold', () => {
     interface AssignedAssetCase {
       id: string;

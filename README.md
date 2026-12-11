@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 13 API tests and 18 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
+A test automation framework for **[Rolnopol](https://github.com/jaktestowac/rolnopol)**, a farm management web app, built with **Playwright** and **TypeScript**. It has 15 API tests and 18 UI tests. The UI tests include hybrid scenarios that prepare data and check results through the API, and frontend tests on mocked data.
 
 Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deliberately seeded bugs. The framework tests it as a black box. The app runs from a pinned Docker image, so every run, local or CI, tests the same version (**v1.126.0**).
 
@@ -15,7 +15,7 @@ Rolnopol (Express.js, JSON database, GUI + REST API) is a training app with deli
 | 1. Login and session               | UI, with negative cases                                                                        | AUTH-01–AUTH-06 |
 | 2. Farm setup                      | UI, with the user and test data prepared through the API                                       | FARM-01–FARM-03 |
 | 3. Marketplace sale                | Hybrid: users and money through the API, the trade between two users in the browser            | SALE-01–SALE-02 |
-| 4. Marketplace rules               | API, data-driven: no overdraft, offer availability, assigned assets                            | MKT-01–MKT-11   |
+| 4. Marketplace rules               | API, data-driven: no overdraft, offer availability, simultaneous purchases, assigned assets    | MKT-01–MKT-13   |
 | 5. Balance and transaction history | Frontend on mocked data, plus an API test that checks the mocks' contract against the real app | FIN-01–FIN-08   |
 
 HC-01 also checks that the app is up and runs the pinned version.
@@ -151,7 +151,7 @@ The HTML report and the JUnit file are kept for 14 days as the `playwright-repor
 .
 ├── .github/workflows/       # CI workflow
 ├── src/
-│   ├── config/env.ts        # validated environment config
+│   ├── config/              # validated environment config, shared timeouts
 │   ├── api/                 # API clients and zod schemas
 │   ├── pages/               # Page Objects and shared components
 │   ├── fixtures/            # custom Playwright fixtures
@@ -219,19 +219,19 @@ Playwright Test for VS Code, ESLint, Prettier and EditorConfig. VS Code suggests
 
 [![CI](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krzysztofkoscinski/rolnopol_testing/actions/workflows/ci.yml)
 
-Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 13 testów API i 18 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
+Framework do automatyzacji testów aplikacji **[Rolnopol](https://github.com/jaktestowac/rolnopol)** do zarządzania gospodarstwem rolnym, zbudowany na **Playwright** i **TypeScript**. Zawiera 15 testów API i 18 testów UI. Wśród testów UI są scenariusze hybrydowe, które przygotowują dane i sprawdzają wyniki przez API, oraz testy frontendu na zamockowanych danych.
 
 Rolnopol (Express.js, baza JSON, GUI + REST API) to aplikacja szkoleniowa z celowo wprowadzonymi błędami. Framework testuje ją jako czarną skrzynkę. Aplikacja działa z obrazu Dockera o przypiętej wersji, więc każde uruchomienie, lokalne czy w CI, testuje tę samą wersję (**v1.126.0**).
 
 ## Co jest testowane
 
-| Scenariusz                     | Sposób testowania                                                                               | Przypadki       |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- | --------------- |
-| 1. Logowanie i sesja           | UI, także przypadki negatywne                                                                   | AUTH-01–AUTH-06 |
-| 2. Konfiguracja gospodarstwa   | UI, użytkownik i dane przygotowane przez API                                                    | FARM-01–FARM-03 |
-| 3. Sprzedaż na marketplace     | Test hybrydowy: użytkownicy i pieniądze przez API, transakcja dwóch użytkowników w przeglądarce | SALE-01–SALE-02 |
-| 4. Reguły marketplace          | API, testy parametryzowane: brak debetu, dostępność ofert, przypisane zasoby                    | MKT-01–MKT-11   |
-| 5. Saldo i historia transakcji | Frontend na mockach oraz test API, który sprawdza kontrakt mocków na prawdziwej aplikacji       | FIN-01–FIN-08   |
+| Scenariusz                     | Sposób testowania                                                                                | Przypadki       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- |
+| 1. Logowanie i sesja           | UI, także przypadki negatywne                                                                    | AUTH-01–AUTH-06 |
+| 2. Konfiguracja gospodarstwa   | UI, użytkownik i dane przygotowane przez API                                                     | FARM-01–FARM-03 |
+| 3. Sprzedaż na marketplace     | Test hybrydowy: użytkownicy i pieniądze przez API, transakcja dwóch użytkowników w przeglądarce  | SALE-01–SALE-02 |
+| 4. Reguły marketplace          | API, testy parametryzowane: brak debetu, dostępność ofert, jednoczesne zakupy, przypisane zasoby | MKT-01–MKT-13   |
+| 5. Saldo i historia transakcji | Frontend na mockach oraz test API, który sprawdza kontrakt mocków na prawdziwej aplikacji        | FIN-01–FIN-08   |
 
 Dodatkowo HC-01 sprawdza, czy aplikacja działa i ma przypiętą wersję.
 
@@ -366,7 +366,7 @@ Raport HTML i plik JUnit są przechowywane przez 14 dni jako artefakt `playwrigh
 .
 ├── .github/workflows/       # workflow CI
 ├── src/
-│   ├── config/env.ts        # sprawdzana konfiguracja środowiska
+│   ├── config/              # sprawdzana konfiguracja środowiska, wspólne timeouty
 │   ├── api/                 # klienty API i schematy zod
 │   ├── pages/               # Page Objects i wspólne komponenty
 │   ├── fixtures/            # własne fixtures Playwrighta
