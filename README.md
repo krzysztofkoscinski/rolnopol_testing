@@ -29,11 +29,11 @@ More details:
 
 ### Prerequisites
 
-| Tool                       | Version                        | Check                    |
-| -------------------------- | ------------------------------ | ------------------------ |
-| Node.js                    | 22 or newer (`.nvmrc` pins 24) | `node -v`                |
-| Docker with Docker Compose | Recent stable release          | `docker compose version` |
-| Git                        | Any recent version             | `git --version`          |
+| Tool                       | Version                           | Check                    |
+| -------------------------- | --------------------------------- | ------------------------ |
+| Node.js                    | 22.19 or newer (`.nvmrc` pins 24) | `node -v`                |
+| Docker with Docker Compose | Recent stable release             | `docker compose version` |
+| Git                        | Any recent version                | `git --version`          |
 
 ### Run
 
@@ -80,6 +80,7 @@ A full run ends with all tests passed, even though the app has known bugs. Tests
 | `npm run test:headed`                      | Run with a visible browser (no effect on API tests)  |
 | `npm run test:ui-mode`                     | Open Playwright UI mode                              |
 | `npm run test:perf`                        | Performance benchmark in k6 (about 2.5 minutes)      |
+| `npm run test:a11y`                        | Accessibility audit in Lighthouse (a few minutes)    |
 | `npm run report`                           | Open the last HTML report                            |
 | `npm run sut:up` / `sut:down` / `sut:logs` | Start, stop or follow the logs of the app under test |
 | `npm run lint` / `lint:fix`                | ESLint                                               |
@@ -135,6 +136,16 @@ The result shows the throughput, the latency (p50, p95 and p99) and the share of
 
 A limit makes sense when the app's version changes. To detect a drop of 15%, for example, measure the old and the new version on the same machine in the same run, several times in turns, and compare the medians.
 
+## Accessibility audit
+
+[The audit](accessibility/audit.ts) checks nine pages with Lighthouse, four public ones and five that need a login, for which it creates a new user. Start the app, then run `npm run test:a11y`. It takes a few minutes and prints a text report with the score of each page, the problems and the elements they concern. Full HTML reports are saved in `accessibility-report/`.
+
+To run it on GitHub, open **Actions → Accessibility audit → Run workflow**. The text report appears in the summary of the run, and the HTML reports are in the `accessibility-report` artifact.
+
+The audit fails only when a page cannot be checked. The app's documentation makes no accessibility promises, so there is no minimum score. The problems found are described in [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+
+Lighthouse is downloaded with `npx` in a pinned version, only when the audit runs, so it does not slow down the installation of the project.
+
 ## Tech stack
 
 | Category       | Tool                                                  | Purpose in this repo                                                                                                                             |
@@ -151,6 +162,7 @@ A limit makes sense when the app's version changes. To detect a drop of 15%, for
 | API contracts  | zod                                                   | Validates API response schemas in tests                                                                                                          |
 | Test data      | Faker                                                 | Unique users and farm resources for each test                                                                                                    |
 | Performance    | k6                                                    | Measures throughput and latency, started by hand                                                                                                 |
+| Accessibility  | Lighthouse                                            | Audits the main pages, started by hand                                                                                                           |
 | CI/CD          | GitHub Actions                                        | Lint, type check and regression tests on every pull request and every night, smoke tests on every push to `main`; report uploaded as an artifact |
 
 ### Why these tools
@@ -166,7 +178,7 @@ A limit makes sense when the app's version changes. To detect a drop of 15%, for
 
 ```
 .
-├── .github/workflows/       # CI and performance benchmark workflows
+├── .github/workflows/       # CI, performance and accessibility workflows
 ├── src/
 │   ├── config/              # validated environment config, shared timeouts
 │   ├── api/                 # API clients and zod schemas
@@ -179,6 +191,7 @@ A limit makes sense when the app's version changes. To detect a drop of 15%, for
 │   ├── api/                 # API tests (Playwright project: api)
 │   └── ui/                  # UI, hybrid and mocked tests (project: chromium)
 ├── performance/             # k6 benchmark
+├── accessibility/           # Lighthouse audit
 ├── docs/                    # test cases and known bugs
 ├── docker-compose.yml       # app under test, pinned version + healthcheck
 ├── playwright.config.ts     # projects, reporters, timeouts, shared headers
@@ -199,7 +212,7 @@ A limit makes sense when the app's version changes. To detect a drop of 15%, for
 
 - **Browsers:** only desktop Chromium. Firefox, WebKit and mobile sizes would be additional Playwright projects in the configuration. The layout on a phone screen was checked once, outside the automated tests, and the problems are described in [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Modules left out:** those behind feature flags (such as alerts, contact form and map), and admin roles, because the documentation gives no admin account.
-- **Accessibility has no automated tests.** It was audited once with Lighthouse, and the results are in [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+- **Accessibility:** the [Lighthouse audit](#accessibility-audit) reports problems but sets no minimum score. Keyboard use and screen readers are not tested.
 - **Types of testing left out:** visual and security tests.
 - **Performance:** the [benchmark](#performance-benchmark) covers only reads and has no limit for speed, because the app's documentation sets no performance targets.
 - **Rate limiting is not tested,** because test traffic skips it.
@@ -264,11 +277,11 @@ Szczegóły (oba dokumenty są po angielsku):
 
 ### Wymagania
 
-| Narzędzie               | Wersja                               | Sprawdzenie              |
-| ----------------------- | ------------------------------------ | ------------------------ |
-| Node.js                 | 22 lub nowszy (`.nvmrc` przypina 24) | `node -v`                |
-| Docker z Docker Compose | Aktualna stabilna wersja             | `docker compose version` |
-| Git                     | Dowolna aktualna wersja              | `git --version`          |
+| Narzędzie               | Wersja                                  | Sprawdzenie              |
+| ----------------------- | --------------------------------------- | ------------------------ |
+| Node.js                 | 22.19 lub nowszy (`.nvmrc` przypina 24) | `node -v`                |
+| Docker z Docker Compose | Aktualna stabilna wersja                | `docker compose version` |
+| Git                     | Dowolna aktualna wersja                 | `git --version`          |
 
 ### Uruchomienie
 
@@ -315,6 +328,7 @@ Pełne uruchomienie kończy się zaliczeniem wszystkich testów, mimo że aplika
 | `npm run test:headed`                      | Uruchomienie z widoczną przeglądarką (bez wpływu na testy API) |
 | `npm run test:ui-mode`                     | Otwiera tryb UI Playwrighta                                    |
 | `npm run test:perf`                        | Pomiar wydajności w k6 (około 2,5 minuty)                      |
+| `npm run test:a11y`                        | Audyt dostępności w Lighthouse (kilka minut)                   |
 | `npm run report`                           | Otwiera ostatni raport HTML                                    |
 | `npm run sut:up` / `sut:down` / `sut:logs` | Start, zatrzymanie lub podgląd logów testowanej aplikacji      |
 | `npm run lint` / `lint:fix`                | ESLint                                                         |
@@ -370,6 +384,16 @@ Wynik pokazuje przepustowość, opóźnienia (p50, p95 i p99) i odsetek nieudany
 
 Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trzeba zmierzyć starą i nową wersję na tej samej maszynie, w tym samym przebiegu, po kilka razy na zmianę, i porównać mediany.
 
+## Audyt dostępności
+
+[Audyt](accessibility/audit.ts) sprawdza w Lighthouse dziewięć stron: cztery publiczne i pięć wymagających logowania, dla których tworzy nowego użytkownika. Uruchom aplikację, a potem `npm run test:a11y`. Trwa to kilka minut, a na końcu wypisuje raport tekstowy z wynikiem każdej strony, problemami i elementami, których dotyczą. Pełne raporty HTML trafiają do `accessibility-report/`.
+
+Żeby uruchomić go na GitHubie, otwórz **Actions → Accessibility audit → Run workflow**. Raport tekstowy pojawia się w podsumowaniu przebiegu, a raporty HTML są w artefakcie `accessibility-report`.
+
+Audyt kończy się błędem tylko wtedy, gdy strony nie da się sprawdzić. Dokumentacja aplikacji nie obiecuje dostępności, więc nie ma minimalnego wyniku. Znalezione problemy opisuje [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+
+Lighthouse jest pobierany przez `npx` w przypiętej wersji dopiero przy audycie, więc nie wydłuża instalacji projektu.
+
 ## Technologie
 
 | Kategoria           | Narzędzie                                             | Rola w repozytorium                                                                                                                   |
@@ -386,6 +410,7 @@ Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trz
 | Kontrakty API       | zod                                                   | Sprawdza schematy odpowiedzi API w testach                                                                                            |
 | Dane testowe        | Faker                                                 | Unikalni użytkownicy i zasoby gospodarstwa dla każdego testu                                                                          |
 | Wydajność           | k6                                                    | Mierzy przepustowość i opóźnienia, uruchamiany ręcznie                                                                                |
+| Dostępność          | Lighthouse                                            | Audyt głównych stron, uruchamiany ręcznie                                                                                             |
 | CI/CD               | GitHub Actions                                        | Lint, sprawdzenie typów i regresja przy każdym pull requeście i co noc, testy smoke przy każdym pushu do `main`; raport jako artefakt |
 
 ### Dlaczego te narzędzia
@@ -401,7 +426,7 @@ Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trz
 
 ```
 .
-├── .github/workflows/       # workflow CI i pomiaru wydajności
+├── .github/workflows/       # workflow CI, wydajności i dostępności
 ├── src/
 │   ├── config/              # sprawdzana konfiguracja środowiska, wspólne timeouty
 │   ├── api/                 # klienty API i schematy zod
@@ -414,6 +439,7 @@ Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trz
 │   ├── api/                 # testy API (projekt Playwrighta: api)
 │   └── ui/                  # testy UI, hybrydowe i na mockach (projekt: chromium)
 ├── performance/             # pomiar wydajności w k6
+├── accessibility/           # audyt dostępności w Lighthouse
 ├── docs/                    # przypadki testowe i znane błędy
 ├── docker-compose.yml       # testowana aplikacja, przypięta wersja + healthcheck
 ├── playwright.config.ts     # projekty, reportery, timeouty, wspólne nagłówki
@@ -434,7 +460,7 @@ Próg ma sens przy zmianie wersji aplikacji. Żeby wykryć np. spadek o 15%, trz
 
 - **Przeglądarki:** tylko Chromium w wersji desktopowej. Firefox, WebKit i ekrany mobilne można dodać jako kolejne projekty w konfiguracji Playwrighta. Układ stron na ekranie telefonu sprawdzono jednorazowo, poza testami automatycznymi, a problemy opisuje [OBS-05](docs/known-bugs.md#obs-05-some-pages-do-not-fit-on-a-phone-screen).
 - **Pominięte moduły:** te za feature flagami (np. alerty, formularz kontaktowy i mapa) oraz role administratora, bo dokumentacja nie podaje konta administratora.
-- **Dostępność nie ma testów automatycznych.** Została sprawdzona jednorazowo w Lighthouse, a wyniki opisuje [OBS-06](docs/known-bugs.md#obs-06-accessibility-problems-on-several-pages).
+- **Dostępność:** [audyt w Lighthouse](#audyt-dostępności) pokazuje problemy, ale nie wymaga minimalnego wyniku. Obsługa klawiaturą i czytniki ekranu nie są testowane.
 - **Pominięte rodzaje testów:** wizualne i bezpieczeństwa.
 - **Wydajność:** [pomiar](#pomiar-wydajności) obejmuje tylko odczyty i nie ma progu szybkości, bo dokumentacja aplikacji nie podaje wymagań wydajnościowych.
 - **Limit zapytań nie jest testowany,** bo ruch testowy go omija.

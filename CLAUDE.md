@@ -60,5 +60,6 @@ Claude reads this file at the start of every session and follows it.
 | `npm run test:smoke` / `test:regression`      | Suites run by CI: key functions (`@smoke`) / all tests |
 | `npm run test:ui-mode`                        | Playwright UI mode                                     |
 | `npm run test:perf`                           | k6 benchmark (`performance/`), started by hand         |
+| `npm run test:a11y`                           | Lighthouse audit (`accessibility/`), started by hand   |
 | `npm run lint` / `typecheck` / `format:check` | Quality gates (also run by CI)                         |
 | `npm run report`                              | Open the last HTML report                              |

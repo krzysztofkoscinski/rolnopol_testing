@@ -21,6 +21,7 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
 
     "paths": {
       "@api/*": ["./src/api/*"],
@@ -32,5 +33,5 @@
       "@test-data/*": ["./src/test-data/*"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "performance/**/*.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "performance/**/*.ts", "accessibility/**/*.ts", "playwright.config.ts"]
 }

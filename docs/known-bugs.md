@@ -125,7 +125,7 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 
 ### OBS-06: Accessibility problems on several pages
 
-- **Steps:** Run the Lighthouse accessibility audit in desktop mode (for example, in Chrome DevTools) on the pages below. Log in first for the farm, finance and marketplace pages.
+- **Steps:** Run `npm run test:a11y`, which audits the pages with Lighthouse in desktop mode.
 - **Observed:**
 
 | Page                        | Score | Main problems                                                                                                                                      |
@@ -139,7 +139,7 @@ Behavior that looks wrong but that the documentation does not cover, so it is no
 - **On all audited pages after login:** The accessible name of the "Welcome, …" link in the header differs from its visible text, so voice control users cannot select it by what they see.
 - **No problems that lower the score:** The home, login, registration and profile pages score 100.
 - **Impact:** A screen reader cannot tell the user what the unnamed lists are for. Text with low contrast is hard to read for people with impaired vision.
-- **Limits of this check:** It was a single automated audit. It does not cover keyboard use or a real screen reader.
+- **Limits of this check:** It is an automated audit. It does not cover keyboard use or a real screen reader.
 
 ## Adding a bug
 
